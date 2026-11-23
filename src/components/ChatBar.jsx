@@ -34,9 +34,16 @@ function ChatBar() {
   // a message under the field: { text, isError, undo? }
   const [note, setNote] = useState(null)
 
-  // report form state
-  const [isReporting, setIsReporting] = useState(false)
+  // report the newest message
+  const [isReportingMessage, setIsReportingMessage] = useState(false)
+  const [messageReportReason, setMessageReportReason] = useState('profanity')
+
+  // report the person who sent a chat message
+  const [reportTarget, setReportTarget] = useState(null)
   const [reportReason, setReportReason] = useState('profanity')
+  const [reportDetails, setReportDetails] = useState('')
+  const [reportError, setReportError] = useState('')
+  const [isSubmittingReport, setIsSubmittingReport] = useState(false)
 
   // ticks once a second while on a chat break so the field unlocks when it ends
   const [now, setNow] = useState(() => Date.now())
@@ -47,6 +54,7 @@ function ChatBar() {
   }, [chatBreakUntil])
 
   const inputRef = useRef(null)
+  const reportDialogRef = useRef(null)
 
   const isOnBreak = Boolean(chatBreakUntil) && new Date(chatBreakUntil).getTime() > now
   const breakEndsAt = isOnBreak
@@ -73,15 +81,54 @@ function ChatBar() {
   }
 
   // tell the moderators about the newest message
-  const handleReport = async (event) => {
+  const handleMessageReport = async (event) => {
     event.preventDefault()
     try {
-      await api('/api/reports', { method: 'POST', body: { messageId: latestMessage.messageId, reason: reportReason } })
+      await api('/api/reports', { method: 'POST', body: { messageId: latestMessage.messageId, reason: messageReportReason } })
       setNote({ text: 'Thanks for telling us. A moderator will take a look.', isError: false })
     } catch (error) {
       setNote({ text: error.message, isError: true })
     }
-    setIsReporting(false)
+    setIsReportingMessage(false)
+  }
+
+  const openUserReport = (message) => {
+    setReportTarget({ id: message.id, username: message.username })
+    setReportReason('profanity')
+    setReportDetails('')
+    setReportError('')
+    reportDialogRef.current?.showModal()
+  }
+
+  const handleUserReport = async (event) => {
+    event.preventDefault()
+    if (!reportTarget || isSubmittingReport) return
+
+    setIsSubmittingReport(true)
+    setReportError('')
+    try {
+      const details = reportDetails.trim()
+      await api('/api/reports', {
+        method: 'POST',
+        body: {
+          userId: reportTarget.id,
+          reason: reportReason,
+          ...(details ? { details } : {}),
+        },
+      })
+      setNote({ text: 'Report submitted. Thank you for helping keep the community safe.', isError: false })
+      reportDialogRef.current?.close()
+    } catch (error) {
+      const messages = {
+        400: 'Please choose a valid reason and keep details to 300 characters or fewer.',
+        401: 'Your session has expired. Please sign in again to report this user.',
+        409: 'You already have an open report for this user.',
+        429: 'You have submitted too many reports. Please wait an hour before trying again.',
+      }
+      setReportError(messages[error.status] ?? error.message ?? 'Could not submit the report. Please try again.')
+    } finally {
+      setIsSubmittingReport(false)
+    }
   }
 
   // stop seeing someone's chat
@@ -129,8 +176,22 @@ function ChatBar() {
 
         {!shownNote && canActOnLatest && (
           <span className="chat-actions">
-            <button type="button" className="chat-link" onClick={() => setIsReporting((open) => !open)} aria-expanded={isReporting}>
-              Report
+            <button
+              type="button"
+              className="chat-link"
+              onClick={() => setIsReportingMessage((open) => !open)}
+              aria-expanded={isReportingMessage}
+            >
+              Report message
+            </button>
+            <button
+              type="button"
+              className="chat-link"
+              aria-haspopup="dialog"
+              aria-controls="chat-user-report-dialog"
+              onClick={() => openUserReport(latestMessage)}
+            >
+              Report user
             </button>
             <button type="button" className="chat-link" onClick={handleIgnore}>
               Ignore {latestMessage.username}
@@ -138,18 +199,71 @@ function ChatBar() {
           </span>
         )}
 
-        {isReporting && (
-          <form className="chat-report" onSubmit={handleReport}>
+        {isReportingMessage && (
+          <form className="chat-report" onSubmit={handleMessageReport}>
             <label htmlFor="report-reason">What was wrong with that message?</label>
-            <select id="report-reason" value={reportReason} onChange={(event) => setReportReason(event.target.value)}>
+            <select id="report-reason" value={messageReportReason} onChange={(event) => setMessageReportReason(event.target.value)}>
               {REPORT_REASONS.map(([value, label]) => (
                 <option key={value} value={value}>{label}</option>
               ))}
             </select>
             <button type="submit" className="chat-report-send">Send report</button>
-            <button type="button" className="chat-link" onClick={() => setIsReporting(false)}>Cancel</button>
+            <button type="button" className="chat-link" onClick={() => setIsReportingMessage(false)}>Cancel</button>
           </form>
         )}
+
+        <dialog
+          ref={reportDialogRef}
+          id="chat-user-report-dialog"
+          className="dialog chat-user-report"
+          aria-labelledby="chat-user-report-title"
+          onClose={() => {
+            setReportTarget(null)
+            setReportDetails('')
+            setReportError('')
+          }}
+        >
+          <h2 id="chat-user-report-title">Report {reportTarget?.username ?? 'user'}</h2>
+          <p>Tell moderators why this person should be reviewed.</p>
+          <form className="chat-user-report-form" onSubmit={handleUserReport}>
+            <label htmlFor="chat-user-report-reason">Reason for report</label>
+            <select
+              id="chat-user-report-reason"
+              value={reportReason}
+              onChange={(event) => setReportReason(event.target.value)}
+            >
+              {REPORT_REASONS.map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+
+            <label htmlFor="chat-user-report-details">Additional details (optional)</label>
+            <textarea
+              id="chat-user-report-details"
+              value={reportDetails}
+              maxLength={300}
+              rows={4}
+              onChange={(event) => setReportDetails(event.target.value)}
+            />
+            <span className="chat-report-count">{reportDetails.length}/300</span>
+
+            {reportError && <p className="chat-report-error" role="alert">{reportError}</p>}
+
+            <div className="chat-user-report-actions">
+              <button
+                type="button"
+                className="chat-user-report-cancel"
+                onClick={() => reportDialogRef.current?.close()}
+                disabled={isSubmittingReport}
+              >
+                Cancel
+              </button>
+              <button type="submit" className="chat-report-send" disabled={isSubmittingReport}>
+                {isSubmittingReport ? 'Submitting…' : 'Submit report'}
+              </button>
+            </div>
+          </form>
+        </dialog>
       </div>
 
       <form className="chat-form" onSubmit={handleSubmit}>
