@@ -62,7 +62,7 @@ function createGame() {
   const player = collectBooks(playerHand, [])
   const computer = collectBooks(computerHand, [])
 
-  return {
+  return replenishEmptyHands({
     deck,
     playerHand: player.hand,
     computerHand: computer.hand,
@@ -71,10 +71,40 @@ function createGame() {
     turn: "player",
     message: "Your turn: choose a card rank to ask for.",
     gameOver: false,
+  })
+}
+
+function replenishEmptyHands(game) {
+  let deck = [...game.deck]
+  let player = {
+    hand: game.playerHand,
+    books: game.playerBooks,
+  }
+  let computer = {
+    hand: game.computerHand,
+    books: game.computerBooks,
+  }
+
+  if (player.hand.length === 0 && deck.length > 0) {
+    player = collectBooks(deck.splice(0, 1), player.books)
+  }
+
+  if (computer.hand.length === 0 && deck.length > 0) {
+    computer = collectBooks(deck.splice(0, 1), computer.books)
+  }
+
+  return {
+    ...game,
+    deck,
+    playerHand: player.hand,
+    playerBooks: player.books,
+    computerHand: computer.hand,
+    computerBooks: computer.books,
   }
 }
 
 function finishIfNeeded(game) {
+  game = replenishEmptyHands(game)
   const playerRanks = new Set(game.playerHand.map((card) => card.rank))
   const canAskForHeldRank = game.computerHand.some((card) =>
     playerRanks.has(card.rank),
@@ -147,13 +177,8 @@ function playComputerTurn(game) {
 
   if (game.computerHand.length === 0) {
     if (game.deck.length === 0) return finishIfNeeded(game)
-    const [drawnCard, ...deck] = game.deck
-    const computer = collectBooks([...game.computerHand, drawnCard], game.computerBooks)
     return finishIfNeeded({
       ...game,
-      deck,
-      computerHand: computer.hand,
-      computerBooks: computer.books,
       turn: "player",
       message: "The Shark drew a card because its hand was empty. Your turn.",
     })
