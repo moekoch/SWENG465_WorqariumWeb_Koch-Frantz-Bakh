@@ -84,10 +84,41 @@ function Tank() {
     }
   }, [])
 
-  // remember decor positions
+  // pull the saved tank from the server (it may have been set up on another device)
+  const serverLoadedRef = useRef(false)
+  useEffect(() => {
+    let cancelled = false
+    api('/api/users/me/tank')
+      .then((saved) => {
+        if (cancelled) return
+        if (saved.fishKey && saved.fishKey in FISH_IMAGES) setFishKey(saved.fishKey)
+        if (saved.fishColor && saved.fishColor !== '#ffffff') setFishColor(saved.fishColor)
+        if (Object.keys(saved.layout ?? {}).length > 0) setLayout(saved.layout)
+      })
+      .catch(() => {
+        // older server: the browser copy is used
+      })
+      .finally(() => {
+        serverLoadedRef.current = true
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  // remember decor positions here, and on the server a moment after the last change
   useEffect(() => {
     localStorage.setItem(LAYOUT_STORAGE, JSON.stringify(layout))
-  }, [layout])
+    if (!serverLoadedRef.current || ownedItems.length === 0) return undefined
+
+    // the server only accepts decor the person owns
+    const ownedIds = new Set(ownedItems.map((item) => item._id))
+    const layoutForServer = Object.fromEntries(Object.entries(layout).filter(([itemId]) => ownedIds.has(itemId)))
+    const timeoutId = setTimeout(() => {
+      api('/api/users/me/tank', { method: 'PATCH', body: { layout: layoutForServer } }).catch(() => {})
+    }, 600)
+    return () => clearTimeout(timeoutId)
+  }, [layout, ownedItems])
 
   // swim to where the user clicked (when not decorating)
   const handleRoomClick = (event) => {
@@ -133,6 +164,7 @@ function Tank() {
   const saveFish = () => {
     localStorage.setItem(FISH_KEY_STORAGE, fishKey)
     localStorage.setItem(FISH_COLOR_STORAGE, fishColor)
+    api('/api/users/me/tank', { method: 'PATCH', body: { fishKey, fishColor } }).catch(() => {})
     setIsEditingFish(false)
   }
 

@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import shark from "../assets/fish/shark.png"
 import { environmentStyle } from "../environmentImages.js"
+import { reportGameResult } from "../gameResults.js"
 import "./GameRoom.css"
 import "./GoFish.css"
 
@@ -208,6 +209,20 @@ function formatRank(rank) {
 function GoFish() {
   const navigate = useNavigate()
   const [game, setGame] = useState(createGame)
+
+  // save the result once when a game ends (more books wins)
+  const reportedRef = useRef(false)
+  useEffect(() => {
+    if (!game.gameOver) {
+      reportedRef.current = false
+      return
+    }
+    if (reportedRef.current) return
+    reportedRef.current = true
+    const mine = game.playerBooks.length
+    const theirs = game.computerBooks.length
+    reportGameResult("go-fish", mine > theirs ? "win" : mine < theirs ? "loss" : "draw")
+  }, [game.gameOver, game.playerBooks.length, game.computerBooks.length])
 
   useEffect(() => {
     if (game.turn !== "Shark" || game.gameOver) return undefined

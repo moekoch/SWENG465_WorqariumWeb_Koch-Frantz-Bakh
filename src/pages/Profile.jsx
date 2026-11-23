@@ -1,7 +1,9 @@
 import "./Profile.css"
 import { useNavigate } from "react-router-dom"
 import { getFishImage } from "../fishImages.js"
-import { useFriends } from "../friends.js"
+import { useEffect, useState } from "react"
+import { api } from "../api.js"
+import { useFriends } from "../friendsContext.js"
 import { useSession } from "../sessionContext.js"
 import blueTang from "../assets/fish/blueTang.png"
 import linedButterflyfish from "../assets/fish/linedButterflyfish.png"
@@ -21,6 +23,14 @@ function Profile() {
   const navigate = useNavigate()
   const friends = useFriends()
   const { self } = useSession()
+
+  // email and win/loss record come from the server
+  const [account, setAccount] = useState(null)
+  const [record, setRecord] = useState(null)
+  useEffect(() => {
+    api("/api/users/me").then(setAccount).catch(() => {})
+    api("/api/games/scores/me").then(setRecord).catch(() => {})
+  }, [])
   const selectedAvatar = localStorage.getItem("selectedAvatar")
   const avatarImage = avatarImages[selectedAvatar] ?? blueTang
   const avatarColor = localStorage.getItem("selectedAvatarColor") ?? "#ffffff"
@@ -59,7 +69,12 @@ function Profile() {
           </div>
           <div className="profile-info-group">
             <h1 id="profile-heading">{self?.username ?? "Username"}</h1>
-            <h2 id="profile-subheading">Email@email.com</h2>
+            <h2 id="profile-subheading">{account?.email ?? ""}</h2>
+            {record && record.overall.played > 0 && (
+              <p className="profile-record">
+                {record.overall.wins} wins · {record.overall.losses} losses · {record.overall.draws} ties
+              </p>
+            )}
           </div>
         </div>
         <section className="profile-friends" aria-labelledby="friends-heading">

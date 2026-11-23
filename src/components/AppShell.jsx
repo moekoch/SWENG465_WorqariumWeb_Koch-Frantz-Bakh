@@ -5,7 +5,9 @@ import { clearToken } from '../api.js'
 import { SessionProvider } from '../SessionProvider.jsx'
 import { useSession } from '../sessionContext.js'
 import { ShellContext } from '../shellContext.js'
-import { useFriends } from '../friends.js'
+import { FriendsProvider } from '../FriendsProvider.jsx'
+import { useFriends } from '../friendsContext.js'
+import { loadServerSettings } from '../settings.js'
 import AmbientBubbles from './AmbientBubbles.jsx'
 import BubbleLoader from './BubbleLoader.jsx'
 import ChatBar from './ChatBar.jsx'
@@ -36,6 +38,11 @@ function ShellFrame() {
 
   const roomName = ROOM_NAMES.find(([prefix]) => pathname.startsWith(prefix))?.[1] ?? ''
   const onlineFriendCount = friends.filter((friend) => friend.online).length
+
+  // bring comfort settings saved on the server (from another device) into this browser
+  useEffect(() => {
+    loadServerSettings()
+  }, [])
 
   // send the user back to login if the server rejects the token
   useEffect(() => {
@@ -118,7 +125,9 @@ function ShellFrame() {
 function AppShell() {
   return (
     <SessionProvider>
-      <ShellFrame />
+      <FriendsProvider>
+        <ShellFrame />
+      </FriendsProvider>
     </SessionProvider>
   )
 }

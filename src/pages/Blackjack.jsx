@@ -1,7 +1,8 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import shark from "../assets/fish/shark.png"
 import { environmentStyle } from "../environmentImages.js"
+import { reportGameResult } from "../gameResults.js"
 import "./GameRoom.css"
 import "./Blackjack.css"
 
@@ -60,16 +61,22 @@ function settleHand(playerHand, dealerHand) {
   const dealerScore = getScore(dealerHand)
   let message
 
+  let outcome
   if (playerScore > 21) {
     message = "Bust! The dealer wins."
+    outcome = "loss"
   } else if (dealerScore > 21) {
     message = "The dealer busts! You win."
+    outcome = "win"
   } else if (playerScore > dealerScore) {
     message = "You win!"
+    outcome = "win"
   } else if (playerScore < dealerScore) {
     message = "The dealer wins."
+    outcome = "loss"
   } else {
     message = "It’s a tie."
+    outcome = "draw"
   }
 
   return {
@@ -77,6 +84,7 @@ function settleHand(playerHand, dealerHand) {
     dealerHand,
     phase: "finished",
     message,
+    outcome,
   }
 }
 
@@ -101,6 +109,7 @@ function createGame() {
       deck,
       ...settleHand(playerHand, dealerHand),
       message,
+      outcome: playerNatural && dealerNatural ? "draw" : playerNatural ? "win" : "loss",
     }
   }
 
@@ -188,6 +197,18 @@ function PlayingCards({ cards, hideSecondCard = false }) {
 function Blackjack() {
   const navigate = useNavigate()
   const [game, setGame] = useState(createGame)
+
+  // save the result once when a hand ends
+  const reportedRef = useRef(false)
+  useEffect(() => {
+    if (game.phase !== "finished") {
+      reportedRef.current = false
+      return
+    }
+    if (reportedRef.current) return
+    reportedRef.current = true
+    reportGameResult("blackjack", game.outcome)
+  }, [game.phase, game.outcome])
   const playerScore = getScore(game.playerHand)
   const showDealerScore = game.phase === "finished"
 

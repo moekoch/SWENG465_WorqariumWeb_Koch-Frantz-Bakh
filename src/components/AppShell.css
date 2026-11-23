@@ -323,3 +323,76 @@
   .dock { gap: 6px; }
   .dock-link { flex: 1; width: auto; height: 54px; gap: 3px; font-size: 10px; border-radius: 14px; }
 }
+
+/* ---------- friends drawer: add form, requests, remove ---------- */
+.friends-add { display: flex; flex-direction: column; gap: 6px; padding: 0 20px 8px; text-align: left; }
+.friends-add-label { font-size: 12px; font-weight: 800; letter-spacing: 0.04em; color: var(--text); }
+.friends-add-row { display: flex; gap: 8px; }
+.friends-add-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  font-size: 15px;
+  background: var(--mint);
+  border: 1.5px solid rgba(18, 64, 63, 0.3);
+  border-radius: 14px;
+}
+.friends-add-row input:focus-visible { border-color: var(--ink); outline: none; box-shadow: 0 0 0 3px rgba(18, 64, 63, 0.18); }
+.friends-add-button {
+  padding: 0 18px;
+  font-size: 14px;
+  color: #fff;
+  background: var(--ink);
+  border: none;
+  border-radius: 14px;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.friends-add-button:hover:not(:disabled) { transform: translateY(-2px) scale(1.04); }
+.friends-add-button:disabled { opacity: 0.5; cursor: not-allowed; }
+.friends-add-note { min-height: 18px; font-size: 13px; font-weight: 700; color: #1d6f3a; }
+.friends-add-note.is-error { color: #b3261e; }
+
+.friends-requests { padding: 0 16px 8px; text-align: left; }
+.friends-requests h3 { margin: 4px 4px 8px; font-size: 14px; color: var(--ink); }
+.friends-requests ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.friend-request {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  grid-template-areas: 'avatar name' 'avatar actions';
+  column-gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  background: #f6fadc;
+  border-radius: 16px;
+}
+.friend-request .friend-avatar { grid-area: avatar; }
+.friend-request .friend-name { grid-area: name; }
+.friend-request-actions { grid-area: actions; display: flex; gap: 8px; margin-top: 4px; }
+.friend-action {
+  padding: 5px 14px;
+  font-size: 12px;
+  color: var(--ink);
+  background: #fff;
+  border: 1.5px solid rgba(18, 64, 63, 0.3);
+  border-radius: 999px;
+}
+.friend-action.is-primary { color: #fff; background: var(--ink); border-color: var(--ink); }
+
+/* friend rows get a small Remove button on the right */
+.friend-row { grid-template-columns: 48px 1fr auto; grid-template-areas: 'avatar name remove' 'avatar status remove'; }
+.friend-remove {
+  grid-area: remove;
+  padding: 4px 10px;
+  font-size: 11px;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid rgba(18, 64, 63, 0.2);
+  border-radius: 999px;
+  opacity: 0.6;
+  transition: opacity 0.15s ease;
+}
+.friend-row:hover .friend-remove,
+.friend-remove:focus-visible { opacity: 1; }
+.friend-action:focus-visible,
+.friend-remove:focus-visible,
+.friends-add-button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }

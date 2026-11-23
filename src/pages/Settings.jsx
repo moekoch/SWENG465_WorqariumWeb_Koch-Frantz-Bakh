@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { IoCheckmark } from 'react-icons/io5'
 import { api, clearToken } from '../api.js'
-import { applySettingsToPage, loadSettings, saveSettings } from '../settings.js'
+import { applySettingsToPage, loadServerSettings, loadSettings, saveSettings, saveSettingToServer } from '../settings.js'
 import './Settings.css'
 
 // choices for the dropdowns: [value, label]
@@ -89,12 +89,18 @@ function Settings() {
   const logoutDialog = useRef(null)
   const deleteDialog = useRef(null)
 
+  // show what is saved on the server (it may have been changed on another device)
+  useEffect(() => {
+    loadServerSettings().then(setSettings)
+  }, [])
+
   // change one preference: save it, apply it, and flash the saved chip
   const updateSetting = (key, value) => {
     const next = { ...settings, [key]: value }
     setSettings(next)
     saveSettings(next)
     applySettingsToPage(next)
+    saveSettingToServer(key, value)
 
     setShowSavedChip(true)
     clearTimeout(savedChipTimer.current)

@@ -1,3 +1,5 @@
+import { api } from './api.js'
+
 // Comfort and privacy preferences, kept in this browser (the server has no
 // settings endpoint yet). Reduced motion and text size are applied to the page
 // right away; the rest are saved so a server can enforce them later.
@@ -37,4 +39,25 @@ export function applySettingsToPage(settings) {
   const root = document.documentElement
   root.dataset.reducedMotion = String(settings.reducedMotion)
   root.dataset.textSize = settings.textSize
+}
+
+// Settings are kept on the server too, so they follow the user to another device. Pull them down,
+// keep a copy in this browser, and apply them. If the server can't be reached the local copy is used.
+export async function loadServerSettings() {
+  try {
+    const fromServer = await api('/api/users/me/settings')
+    const merged = { ...DEFAULT_SETTINGS, ...fromServer }
+    saveSettings(merged)
+    applySettingsToPage(merged)
+    return merged
+  } catch {
+    return loadSettings()
+  }
+}
+
+// save one change on the server (the page has already applied it)
+export function saveSettingToServer(key, value) {
+  return api('/api/users/me/settings', { method: 'PATCH', body: { [key]: value } }).catch(() => {
+    // offline or an older server: the browser copy still works
+  })
 }

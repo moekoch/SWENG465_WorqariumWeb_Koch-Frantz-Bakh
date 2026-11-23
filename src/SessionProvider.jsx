@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { api } from './api.js'
 import { connectSocket, disconnectSocket } from './socket.js'
 import { SessionContext } from './sessionContext.js'
 
@@ -34,8 +35,17 @@ export function SessionProvider({ children }) {
   // most recent chat message anywhere in the room: { id, username, text, at }
   const [latestMessage, setLatestMessage] = useState(null)
 
+  // when a chat break ends (ISO text), or null. Set by the server when we are muted.
+  const [chatBreakUntil, setChatBreakUntil] = useState(null)
+
+  // a notice from a moderator, shown in the chat bar
+  const [moderationNotice, setModerationNotice] = useState('')
+
   // socket for move() so it doesn't reconnect
   const socketRef = useRef(null)
+
+  // pages ask to hear about server events (friend requests, invites...) with subscribe(event, handler)
+  const listenersRef = useRef(new Map())
 
   // timers that take each bubble down again, keyed by player id
   const bubbleTimersRef = useRef(new Map())
@@ -47,11 +57,26 @@ export function SessionProvider({ children }) {
     // the same Map for the whole life of the provider
     const bubbleTimers = bubbleTimersRef.current
 
-    // ask to join whenever we (re)connect
+    // ask to join whenever we (re)connect, and find out if we are on a chat break
     const handleConnect = () => {
       setConnected(true)
       setError('')
       socket.emit('session:join', { sessionId: SESSION_ID })
+      api('/api/users/me/mute')
+        .then((status) => setChatBreakUntil(status.muted ? status.until : null))
+        .catch(() => {
+          // older server without chat moderation: nothing to show
+        })
+    }
+    // the server told us a chat break started, ended, or sent a warning
+    const handleMuted = (info) => setChatBreakUntil(info?.until ?? null)
+    const handleUnmuted = () => setChatBreakUntil(null)
+    const handleWarning = (info) => setModerationNotice(info?.message ?? 'Please keep chat friendly.')
+
+    // every server event is also passed on to anyone who subscribed
+    const listeners = listenersRef.current
+    const handleAnyEvent = (event, ...args) => {
+      listeners.get(event)?.forEach((listener) => listener(...args))
     }
     // server sends user's fish, then everyone already here
     const handleSelf = (player) => setSelf(player)
@@ -110,6 +135,10 @@ export function SessionProvider({ children }) {
     socket.on('player:move', handleMove)
     socket.on('player:leave', handleLeave)
     socket.on('chat:message', handleChatMessage)
+    socket.on('moderation:muted', handleMuted)
+    socket.on('moderation:unmuted', handleUnmuted)
+    socket.on('moderation:warning', handleWarning)
+    socket.onAny(handleAnyEvent)
     socket.on('session:error', handleSessionError)
     socket.on('connect_error', handleConnectError)
     socket.on('disconnect', handleDisconnect)
@@ -123,6 +152,10 @@ export function SessionProvider({ children }) {
       socket.off('player:move', handleMove)
       socket.off('player:leave', handleLeave)
       socket.off('chat:message', handleChatMessage)
+      socket.off('moderation:muted', handleMuted)
+      socket.off('moderation:unmuted', handleUnmuted)
+      socket.off('moderation:warning', handleWarning)
+      socket.offAny(handleAnyEvent)
       socket.off('session:error', handleSessionError)
       socket.off('connect_error', handleConnectError)
       socket.off('disconnect', handleDisconnect)
@@ -148,7 +181,15 @@ export function SessionProvider({ children }) {
     socketRef.current?.emit('move', { x: nextX, y: nextY })
   }, [])
 
-  // say something to the room. Resolves { ok: true } or { ok: false, error }.
+  // hear about a server event. Returns a function that stops listening.
+  const subscribe = useCallback((event, handler) => {
+    const listeners = listenersRef.current
+    if (!listeners.has(event)) listeners.set(event, new Set())
+    listeners.get(event).add(handler)
+    return () => listeners.get(event)?.delete(handler)
+  }, [])
+
+  // say something to the room. Resolves { ok: true } or { ok: false, error, code, until }.
   const sendChat = useCallback(
     (text) =>
       new Promise((resolve) => {
@@ -159,8 +200,14 @@ export function SessionProvider({ children }) {
         }
         // a server that doesn't know about chat never answers, so give up after a moment
         socket.timeout(CHAT_ACK_TIMEOUT_MILLISECONDS).emit('chat:send', { text }, (timeoutError, response) => {
-          if (timeoutError) resolve({ ok: false, error: "Chat isn't available on the server yet." })
-          else resolve(response ?? { ok: true })
+          if (timeoutError) {
+            resolve({ ok: false, error: "Chat isn't available on the server yet." })
+            return
+          }
+          const result = response ?? { ok: true }
+          // refused because of a chat break: remember when it ends
+          if (result.code === 'MUTED' && result.until) setChatBreakUntil(result.until)
+          resolve(result)
         })
       }),
     [],
@@ -173,6 +220,8 @@ export function SessionProvider({ children }) {
     return names
   }, [players, self])
 
+  const clearModerationNotice = useCallback(() => setModerationNotice(''), [])
+
   // how many fish are in the room (including you)
   const fishCount = Object.keys(players).length + (self ? 1 : 0)
 
@@ -180,8 +229,9 @@ export function SessionProvider({ children }) {
     () => ({
       self, players, connected, error, move, onlineUsernames,
       chatBubbles, latestMessage, sendChat, fishCount,
+      chatBreakUntil, moderationNotice, clearModerationNotice, subscribe,
     }),
-    [self, players, connected, error, move, onlineUsernames, chatBubbles, latestMessage, sendChat, fishCount],
+    [self, players, connected, error, move, onlineUsernames, chatBubbles, latestMessage, sendChat, fishCount, chatBreakUntil, moderationNotice, clearModerationNotice, subscribe],
   )
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
