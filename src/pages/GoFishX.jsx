@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom"
 import shark from "../assets/fish/shark.png"
 import { connectSocket } from "../socket.js"
 import { environmentStyle } from "../environmentImages.js"
+import { getFishImage } from "../fishImages.js"
 import "./GameRoom.css"
 import "./GoFish.css"
 
@@ -32,6 +33,8 @@ function GoFishX() {
   const navigate = useNavigate()
   const [connected, setConnected] = useState(false)
   const [game, setGame] = useState(null)
+  const [isQueued, setIsQueued] = useState(false)
+  const [availablePlayers, setAvailablePlayers] = useState([])
   const [error, setError] = useState("")
   const socketRef = useRef(null)
 
@@ -45,7 +48,13 @@ function GoFishX() {
     }
     const handleDisconnect = () => {
       setConnected(false)
+      setIsQueued(false)
+      setAvailablePlayers([])
       setError("Connection lost. Rejoin the challenge when you reconnect.")
+    }
+    const handleConnectError = () => {
+      setConnected(false)
+      setError("Could not connect to the game server. Check that it is running and try again.")
     }
     const handleState = (nextGame) => {
       setGame({
@@ -54,31 +63,33 @@ function GoFishX() {
         turnPlayerId: nextGame.turnUserId,
         winner: nextGame.winnerId,
       })
+      setIsQueued(false)
+      setAvailablePlayers([])
       setError("")
     }
-    const handleWaiting = () => {
-      setGame({
-        status: "waiting",
-        message: "Waiting for another player to join…",
-      })
+    const handleLobby = (players) => {
+      setIsQueued(true)
+      setAvailablePlayers(Array.isArray(players) ? players : [])
       setError("")
     }
     const handleError = ({ message }) => setError(message)
 
     socket.on("connect", handleConnect)
     socket.on("disconnect", handleDisconnect)
+    socket.on("connect_error", handleConnectError)
     // the shared socket is usually already connected by the time this page opens,
     // so "connect" won't fire again
     if (socket.connected) handleConnect()
     socket.on("gofish:state", handleState)
-    socket.on("gofish:waiting", handleWaiting)
+    socket.on("gofish:lobby", handleLobby)
     socket.on("gofish:error", handleError)
 
     return () => {
       socket.off("connect", handleConnect)
       socket.off("disconnect", handleDisconnect)
+      socket.off("connect_error", handleConnectError)
       socket.off("gofish:state", handleState)
-      socket.off("gofish:waiting", handleWaiting)
+      socket.off("gofish:lobby", handleLobby)
       socket.off("gofish:error", handleError)
       // leave the game but keep the app-wide connection (map + friends use it too)
       socket.emit("gofish:leave")
@@ -87,7 +98,26 @@ function GoFishX() {
 
   const findOpponent = () => {
     setError("")
-    socketRef.current?.emit("gofish:queue:join")
+    setAvailablePlayers([])
+    setIsQueued(true)
+    socketRef.current?.emit("gofish:queue:join", (response) => {
+      if (!response?.ok) {
+        setIsQueued(false)
+        setError(response?.message ?? "Could not join the Go Fish queue.")
+      }
+    })
+  }
+
+  const selectOpponent = (playerId) => {
+    setError("")
+    socketRef.current?.emit("gofish:player:select", { playerId }, (response) => {
+      if (!response?.ok) {
+        setAvailablePlayers((players) =>
+          players.filter((player) => player.id !== playerId),
+        )
+        setError("That player is no longer available. Choose someone else.")
+      }
+    })
   }
 
   const askForRank = (rank) => {
@@ -138,17 +168,36 @@ function GoFishX() {
             <h2 id="challenge-heading">Play against another user</h2>
             <p>
               {connected
-                ? "Find another player who is ready for a game."
+                ? isQueued
+                  ? availablePlayers.length > 0
+                    ? "Choose an available player to start a game."
+                    : "You’re in the lobby. Waiting for another player to join…"
+                  : "Find another player who is ready for a game."
                 : "Connecting to the game server…"}
             </p>
-            <button
-              className="btn-primary"
-              type="button"
-              onClick={findOpponent}
-              disabled={!connected}
-            >
-              Find a player
-            </button>
+            {!isQueued && (
+              <button
+                className="btn-primary"
+                type="button"
+                onClick={findOpponent}
+                disabled={!connected}
+              >
+                Find a player
+              </button>
+            )}
+            {availablePlayers.map((player) => (
+              <button
+                className="go-fish-player-choice"
+                key={player.id}
+                type="button"
+                onClick={() => selectOpponent(player.id)}
+              >
+                <span className="go-fish-player-choice-avatar" aria-hidden="true">
+                  <img src={getFishImage(player.avatarKey)} alt="" />
+                </span>
+                <span>Play with {player.username}</span>
+              </button>
+            ))}
           </section>
         )}
 
