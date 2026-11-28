@@ -2,6 +2,7 @@ import { useEffect, useReducer } from 'react'
 import { environmentStyle } from '../environmentImages.js'
 import { useSession } from '../sessionContext.js'
 import { loadSettings } from '../settings.js'
+import SwimmingFish from '../components/SwimmingFish.jsx'
 import './Library.css'
 
 // focus length comes from Settings (25 by default), then 5 minutes drift, repeating
@@ -44,7 +45,19 @@ const formatClock = (totalSeconds) => {
 
 // quiet co-working room with a shared-style focus timer
 function Library() {
-  const { onlineUsernames } = useSession()
+  const { self, players, chatBubbles, move } = useSession()
+  const everyone = self ? [self, ...Object.values(players)] : Object.values(players)
+
+  // click room to swim
+  const handleRoomClick = (event) => {
+    if (!self) return
+    const rect = event.currentTarget.getBoundingClientRect()
+    move(
+      Math.min(0.96, Math.max(0.04, (event.clientX - rect.left) / rect.width)),
+      Math.min(0.95, Math.max(0.12, (event.clientY - rect.top) / rect.height)),
+    )
+  }
+
   const [timer, dispatch] = useReducer(timerReducer, loadSettings().focusMinutes, buildInitialTimer)
 
   // count down once a second while running
@@ -62,11 +75,11 @@ function Library() {
           <p>A shared room for a little deep work.</p>
         </header>
 
-        <div className="library-room environment env-library" style={environmentStyle('libraryBackground')}>
-          <div className="focus-panel" aria-live="polite">
+        <div className="library-room environment env-library" style={environmentStyle('libraryBackground')} onClick={handleRoomClick}>
+          <div className="focus-panel" aria-live="polite" onClick={(e) => e.stopPropagation()}>
             <span className="focus-eyebrow">SETTLE IN TOGETHER</span>
             <h2>Find your flow.</h2>
-            <p>{onlineUsernames.size} fish in the Commons · Chat stays quiet</p>
+            <p>{everyone.length} fish in the Library · Chat stays quiet</p>
 
             <div className="focus-clock">
               <span className="focus-clock-label">{buildPhases(timer.focusMinutes)[timer.phase].label.toUpperCase()} TOGETHER</span>
@@ -82,6 +95,17 @@ function Library() {
             </button>
             <small>OPT-IN PRESENCE. NO PRESSURE TO REPLY.</small>
           </div>
+
+          {/* load user's fish */}
+          {everyone.map((player) => (
+            <SwimmingFish
+              key={player.id}
+              player={player}
+              isSelf={player.id === self?.id}
+              chatText={chatBubbles[player.id]?.text}
+            />
+          ))}
+
         </div>
       </section>
     </div>

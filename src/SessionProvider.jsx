@@ -2,9 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from './api.js'
 import { connectSocket, disconnectSocket } from './socket.js'
 import { SessionContext } from './sessionContext.js'
+import { useLocation } from 'react-router-dom'
 
-// everyone shares one session for now (the "Glasshouse Commons")
-const SESSION_ID = 'main'
+// library is its own room, everything else is the map (the "Glasshouse Commons")
+const roomFor = (pathname) => (pathname.startsWith('/library') ? 'library' : 'main')
 
 // how long a speech bubble stays over a fish
 const CHAT_BUBBLE_MILLISECONDS = 6000
@@ -17,6 +18,14 @@ const CHAT_ACK_TIMEOUT_MILLISECONDS = 2500
 //  - the Friends panel can tell who is online from any page
 // (The server only allows one socket per user, so games share this same socket.)
 export function SessionProvider({ children }) {
+  // session/room
+  const { pathname } = useLocation()
+  const room = roomFor(pathname)
+
+  // ref so connect handler always sees latest room
+  const roomRef = useRef(room)
+  roomRef.current = room
+
   // user's fish
   const [self, setSelf] = useState(null)
 
@@ -61,7 +70,7 @@ export function SessionProvider({ children }) {
     const handleConnect = () => {
       setConnected(true)
       setError('')
-      socket.emit('session:join', { sessionId: SESSION_ID })
+      socket.emit('session:join', { sessionId: roomRef.current })
       api('/api/users/me/mute')
         .then((status) => setChatBreakUntil(status.muted ? status.until : null))
         .catch(() => {
@@ -80,6 +89,10 @@ export function SessionProvider({ children }) {
     }
     // server sends user's fish, then everyone already here
     const handleSelf = (player) => setSelf(player)
+    const handleAvatar = ({ id, avatarKey }) => {
+      setSelf((prev) => (prev && prev.id === id ? { ...prev, avatarKey } : prev))
+      setPlayers((prev) => (prev[id] ? { ...prev, [id]: { ...prev[id], avatarKey } } : prev))
+    }
     const handlePlayers = (list) => {
       setPlayers(Object.fromEntries(list.map((p) => [p.id, p])))
     }
@@ -134,6 +147,7 @@ export function SessionProvider({ children }) {
     socket.on('player:join', handleJoin)
     socket.on('player:move', handleMove)
     socket.on('player:leave', handleLeave)
+    socket.on('player:avatar', handleAvatar)
     socket.on('chat:message', handleChatMessage)
     socket.on('moderation:muted', handleMuted)
     socket.on('moderation:unmuted', handleUnmuted)
@@ -151,6 +165,7 @@ export function SessionProvider({ children }) {
       socket.off('player:join', handleJoin)
       socket.off('player:move', handleMove)
       socket.off('player:leave', handleLeave)
+      socket.off('player:avatar', handleAvatar)
       socket.off('chat:message', handleChatMessage)
       socket.off('moderation:muted', handleMuted)
       socket.off('moderation:unmuted', handleUnmuted)
@@ -168,6 +183,15 @@ export function SessionProvider({ children }) {
       bubbleTimers.clear()
     }
   }, [])
+
+  // switch rooms when page changes
+  useEffect(() => {
+    const socket = socketRef.current
+    if (socket?.connected) {
+      setPlayers({}) // drop old room's fish
+      socket.emit('session:join', { sessionId: room })
+    }
+  }, [room])
 
   // move user's fish (positions are fractions 0 to 1 of the map)
   const move = useCallback((x, y) => {
