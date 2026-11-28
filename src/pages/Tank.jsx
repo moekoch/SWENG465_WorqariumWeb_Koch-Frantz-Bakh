@@ -91,7 +91,6 @@ function Tank() {
     api('/api/users/me/tank')
       .then((saved) => {
         if (cancelled) return
-        if (saved.fishKey && saved.fishKey in FISH_IMAGES) setFishKey(saved.fishKey)
         if (saved.fishColor && saved.fishColor !== '#ffffff') setFishColor(saved.fishColor)
         if (Object.keys(saved.layout ?? {}).length > 0) setLayout(saved.layout)
       })
@@ -105,6 +104,11 @@ function Tank() {
       cancelled = true
     }
   }, [])
+
+  // start from fish the user is actually wearing
+  useEffect(() => {
+    if (self?.avatarKey && self.avatarKey in FISH_IMAGES) setFishKey(self.avatarKey)
+  }, [self?.avatarKey])
 
   // remember decor positions here, and on the server a moment after the last change
   useEffect(() => {
@@ -161,9 +165,23 @@ function Tank() {
   const handleDecorPointerUp = () => setDraggingItemId(null)
 
   // save fish choice
-  const saveFish = () => {
+  const saveFish = async () => {
     localStorage.setItem(FISH_KEY_STORAGE, fishKey)
     localStorage.setItem(FISH_COLOR_STORAGE, fishColor)
+
+    try {
+      // sessions use avatar id
+      const avatars = await api('/api/avatars')
+      const match = avatars.find((avatar) => avatar.imageKey === fishKey)
+      if (match) {
+        await api('/api/users/me/avatar', { method: 'PATCH', body: { avatarId: match._id } })
+      }
+    } catch (error) {
+      // user doesn't own this fish
+      setLoadError(error.message)
+      return
+    }
+
     api('/api/users/me/tank', { method: 'PATCH', body: { fishKey, fishColor } }).catch(() => {})
     setIsEditingFish(false)
   }
@@ -282,6 +300,9 @@ function Tank() {
                   />
                 ))}
               </div>
+              
+              {loadError && <p className="error-msg" role="alert">{loadError}</p>}
+
               <button type="button" className="tank-button tank-button-primary" onClick={saveFish}>
                 Save fish
               </button>
