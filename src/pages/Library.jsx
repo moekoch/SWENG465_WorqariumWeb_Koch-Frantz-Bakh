@@ -102,6 +102,7 @@ function Library() {
               key={player.id}
               player={player}
               isSelf={player.id === self?.id}
+              tint={player.avatarColor}
               chatText={chatBubbles[player.id]?.text}
             />
           ))}

@@ -93,6 +93,10 @@ export function SessionProvider({ children }) {
       setSelf((prev) => (prev && prev.id === id ? { ...prev, avatarKey } : prev))
       setPlayers((prev) => (prev[id] ? { ...prev, [id]: { ...prev[id], avatarKey } } : prev))
     }
+    const handleColor = ({ id, avatarColor }) => {
+      setSelf((prev) => (prev && prev.id === id ? { ...prev, avatarColor } : prev))
+      setPlayers((prev) => (prev[id] ? { ...prev, [id]: { ...prev[id], avatarColor } } : prev))
+    }
     const handlePlayers = (list) => {
       setPlayers(Object.fromEntries(list.map((p) => [p.id, p])))
     }
@@ -148,6 +152,7 @@ export function SessionProvider({ children }) {
     socket.on('player:move', handleMove)
     socket.on('player:leave', handleLeave)
     socket.on('player:avatar', handleAvatar)
+    socket.on('player:color', handleColor)
     socket.on('chat:message', handleChatMessage)
     socket.on('moderation:muted', handleMuted)
     socket.on('moderation:unmuted', handleUnmuted)
@@ -166,6 +171,7 @@ export function SessionProvider({ children }) {
       socket.off('player:move', handleMove)
       socket.off('player:leave', handleLeave)
       socket.off('player:avatar', handleAvatar)
+      socket.off('player:color', handleColor)
       socket.off('chat:message', handleChatMessage)
       socket.off('moderation:muted', handleMuted)
       socket.off('moderation:unmuted', handleUnmuted)
