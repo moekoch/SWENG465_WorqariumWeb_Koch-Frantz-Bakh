@@ -235,7 +235,9 @@ function Blackjack() {
           className="game-seat blackjack-hand blackjack-dealer-hand"
           aria-label="Dealer hand"
         >
-          <img className="game-avatar blackjack-shark" src={shark} alt="" aria-hidden="true" />
+          <div className="game-avatar blackjack-shark" aria-hidden="true">
+            <img className="blackjack-shark-image" src={shark} alt="" />
+          </div>
           <div className="blackjack-dealer-content">
             <div className="blackjack-hand-heading">
               <h2>Dealer</h2>

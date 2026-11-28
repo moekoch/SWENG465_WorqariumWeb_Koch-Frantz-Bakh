@@ -68,6 +68,8 @@
 /* what is happening now, as a speech bubble */
 .game-message {
   align-self: center;
+  justify-self: center;
+  width: fit-content;
   max-width: 100%;
   min-height: 0;
   margin: 0;

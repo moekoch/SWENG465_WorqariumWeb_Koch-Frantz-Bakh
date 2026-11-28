@@ -283,7 +283,9 @@ function GoFish() {
         </p>
 
         <section className="game-seat go-fish-opponent" aria-label="Shark's hand">
-          <img className="game-avatar go-fish-shark" src={shark} alt="" aria-hidden="true" />
+          <div className="game-avatar go-fish-shark" aria-hidden="true">
+            <img className="go-fish-shark-image" src={shark} alt="" />
+          </div>
           <div className="go-fish-opponent-content">
             <h2>Shark · {game.computerHand.length} cards</h2>
             <div className="go-fish-card-row">

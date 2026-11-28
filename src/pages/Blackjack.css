@@ -1,19 +1,50 @@
 /* Blackjack: layout only. Shared look lives in GameRoom.css */
-.blackjack-table { --table-width: 900px; }
+.scene.game-room.blackjack-scene {
+  min-height: 0;
+  flex: 1 1 0;
+  overflow: hidden;
+  padding: 8px 12px;
+}
+
+.blackjack-table {
+  --table-width: 900px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  align-content: start;
+  gap: clamp(7px, 1.4vh, 12px);
+  margin-top: 8px;
+  padding: clamp(10px, 2vh, 20px);
+}
+.blackjack-table > h1,
+.blackjack-table > .game-message { grid-column: 1 / -1; }
 
 .blackjack-dealer-hand {
+  min-width: 0;
   flex-direction: row;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
+  padding: 10px 14px;
 }
 .blackjack-dealer-content { flex: 1; min-width: 0; }
+.blackjack-shark {
+  width: clamp(96px, 14vh, 132px);
+  height: clamp(96px, 14vh, 132px);
+  padding: 16px;
+}
+.blackjack-shark-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 
 .blackjack-hand-heading {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  margin-bottom: 8px;
+  gap: 10px;
+  margin-bottom: 4px;
 }
 /* scores as lime chips */
 .blackjack-hand-heading span {
@@ -28,14 +59,15 @@
 .blackjack-card-row {
   display: flex;
   flex: 1;
-  min-height: 150px;
+  min-width: 0;
+  min-height: clamp(82px, 16vh, 132px);
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 8px;
   overflow-x: auto;
-  padding: 8px 6px;
+  padding: 4px;
 }
-.blackjack-card { width: clamp(76px, 12vw, 112px); }
+.blackjack-card { width: clamp(64px, 9vw, 100px); }
 /* new cards slide in */
 .blackjack-card { animation: blackjack-deal 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
 @keyframes blackjack-deal {
@@ -43,15 +75,29 @@
   to   { transform: translateY(0) scale(1); opacity: 1; }
 }
 
-.blackjack-player-layout { display: flex; align-items: center; gap: 16px; }
-.blackjack-actions { display: flex; flex-direction: column; flex: 0 0 auto; gap: 10px; }
+.blackjack-player-layout { display: flex; min-width: 0; align-items: center; gap: 12px; }
+.blackjack-actions { display: flex; flex-direction: column; flex: 0 0 auto; gap: 8px; }
 .blackjack-actions .btn-primary,
 .blackjack-actions .btn-secondary,
 .blackjack-play-again { min-width: 132px; }
 
 @media (max-width: 640px) {
-  .blackjack-dealer-hand { gap: 8px; }
-  .blackjack-card-row { min-height: 116px; justify-content: flex-start; }
-  .blackjack-player-layout { gap: 8px; flex-wrap: wrap; justify-content: center; }
-  .blackjack-card { width: 68px; }
+  .blackjack-dealer-hand { gap: 6px; padding: 8px; }
+  .blackjack-shark { width: 76px; height: 76px; padding: 8px; }
+  .blackjack-card-row { min-height: 100px; justify-content: flex-start; }
+  .blackjack-player-layout { gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .blackjack-actions { flex-direction: row; gap: 6px; }
+  .blackjack-actions .btn-primary,
+  .blackjack-actions .btn-secondary { min-width: 78px; padding: 9px 10px; }
+  .blackjack-card { width: 60px; }
+}
+
+@media (max-height: 620px) {
+  .blackjack-table { gap: 6px; margin-top: 24px; padding: 8px 12px; }
+  .blackjack-dealer-hand,
+  .blackjack-hand { padding: 7px 10px; }
+  .blackjack-card-row { min-height: 76px; }
+  .blackjack-hand-heading { margin-bottom: 2px; }
+  .blackjack-actions .btn-primary,
+  .blackjack-actions .btn-secondary { padding: 7px 10px; }
 }
