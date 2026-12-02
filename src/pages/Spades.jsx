@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { environmentStyle } from "../environmentImages.js"
 import { getFishImage } from "../fishImages.js"
+import { legalCards } from "../spadesRules.js"
 import { useSession } from "../sessionContext.js"
 import "./GameRoom.css"
 import "./Spades.css"
@@ -108,16 +109,6 @@ function createRound({ difficulty, scores = [0, 0], bags = [0, 0], round = 1, de
 
 function createGame(difficulty) {
   return createRound({ difficulty })
-}
-
-function legalCards(hand, trick, spadesBroken) {
-  if (trick.length === 0) {
-    const nonSpades = hand.filter((card) => card.suit !== "S")
-    return spadesBroken || nonSpades.length === 0 ? hand : nonSpades
-  }
-  const leadSuit = trick[0].card.suit
-  const followingSuit = hand.filter((card) => card.suit === leadSuit)
-  return followingSuit.length > 0 ? followingSuit : hand
 }
 
 function winningPlay(trick) {

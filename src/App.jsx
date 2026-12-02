@@ -9,6 +9,7 @@ import Register from "./pages/Register"
 
 // pages in alphabetical order
 const Blackjack = lazy(() => import("./pages/Blackjack"))
+const BlackjackX = lazy(() => import("./pages/BlackjackX"))
 const BotQuery = lazy(() => import("./pages/BotQuery"))
 const Games = lazy(() => import("./pages/Games"))
 const GoFish = lazy(() => import("./pages/GoFish"))
@@ -20,6 +21,7 @@ const Profile = lazy(() => import("./pages/Profile"))
 const Settings = lazy(() => import("./pages/Settings"))
 const Shop = lazy(() => import("./pages/Shop"))
 const Spades = lazy(() => import("./pages/Spades"))
+const SpadesX = lazy(() => import("./pages/SpadesX"))
 const Tank = lazy(() => import("./pages/Tank"))
 
 // only show the page if the user has a login token
@@ -42,10 +44,12 @@ function App() {
           <Route path="/library" element={<Library />} />
           <Route path="/games" element={<Games />} />
           <Route path="/blackjack" element={<Blackjack />} />
+          <Route path="/blackjack/challenge" element={<BlackjackX />} />
           <Route path="/bot-query" element={<BotQuery />} />
           <Route path="/go-fish" element={<GoFish />} />
           <Route path="/go-fish/challenge" element={<GoFishX />} />
           <Route path="/spades" element={<Spades />} />
+          <Route path="/spades/challenge" element={<SpadesX />} />
           <Route path="/loading" element={<Loading />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/settings" element={<Settings />} />

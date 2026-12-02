@@ -204,7 +204,9 @@ function GoFishX() {
         {game && (
           <>
             <section className="game-seat go-fish-opponent" aria-label="Opponent's hand">
-              <img className="game-avatar go-fish-shark" src={shark} alt="" aria-hidden="true" />
+              <div className="game-avatar go-fish-shark" aria-hidden="true">
+                <img className="go-fish-shark-image" src={shark} alt="" />
+              </div>
               <div className="go-fish-opponent-content">
                 <h2>
                   {game.opponent?.username ??

@@ -15,7 +15,7 @@ const STATIONS = [
     image: goFishImage,
     actions: [
       { label: "Play Go Fish →", to: "/go-fish" },
-      { label: "Challenge a player", to: "/go-fish/challenge", secondary: true },
+      { label: "Play with Friends", to: "/go-fish/challenge", secondary: true },
     ],
   },
   {
@@ -23,14 +23,20 @@ const STATIONS = [
     name: "Blackjack",
     blurb: "A friendly game of 21.",
     image: blackjackImage,
-    actions: [{ label: "Play Blackjack →", to: "/blackjack" }],
+    actions: [
+      { label: "Play Blackjack →", to: "/blackjack" },
+      { label: "Play with Friends", to: "/blackjack/challenge", secondary: true }
+    ],
   },
   {
     id: "spades",
     name: "Spades",
     blurb: "Team up. Take tricks.",
     image: spadesImage,
-    actions: [{ label: "Play Spades →", to: "/spades" }],
+    actions: [
+      { label: "Play Spades →", to: "/spades" },
+      { label: "Play with Friends", to: "/spades/challenge", secondary: true }
+    ],
   },
 ]
 
