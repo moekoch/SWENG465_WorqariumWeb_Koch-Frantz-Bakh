@@ -274,9 +274,9 @@ function SpadesX() {
             <p>
               {queued
                 ? availablePlayers.length
-                  ? "Optionally select up to three players. Bots will fill any open seats."
-                  : "Searching for players. You can start with bots in any open seats."
-                : "Choose a difficulty and optionally invite available players."}
+                  ? "Select at least one player, then bots will fill any remaining seats."
+                  : "Searching for players. Select at least one player to start; bots will fill open seats."
+                : "Choose a difficulty and select at least one player to start. Bots will fill any open seats."}
             </p>
 
             <fieldset className="spades-difficulties spadesx-difficulties">
@@ -327,23 +327,18 @@ function SpadesX() {
               </div>
             )}
 
-            <p className="spadesx-bot-count">
-              {3 - selectedPlayerIds.length} bot{selectedPlayerIds.length === 2 ? "" : "s"} will
-              fill the remaining seat{selectedPlayerIds.length === 2 ? "" : "s"}.
-            </p>
+            {selectedPlayerIds.length > 0 && (
+              <p className="spadesx-bot-count">
+                {selectedPlayerIds.length === 3
+                  ? "No bots are needed; all seats are filled."
+                  : `${3 - selectedPlayerIds.length} bot${selectedPlayerIds.length === 2 ? "" : "s"} will fill the remaining seat${selectedPlayerIds.length === 2 ? "" : "s"}.`}
+              </p>
+            )}
             <div className="spadesx-lobby-actions">
-              <button
-                className="btn-secondary"
-                type="button"
-                disabled={!connected || queued}
-                onClick={() => joinQueue()}
-              >
-                {queued ? "Searching…" : "Find players"}
-              </button>
               <button
                 className="btn-primary"
                 type="button"
-                disabled={!connected}
+                disabled={!connected || selectedPlayerIds.length === 0}
                 onClick={startMatch}
               >
                 Start game · {1 + selectedPlayerIds.length}/4
