@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import shark from "../assets/fish/shark.png"
 import { connectSocket } from "../socket.js"
 import { environmentStyle } from "../environmentImages.js"
 import { getFishImage } from "../fishImages.js"
@@ -204,9 +203,15 @@ function GoFishX() {
         {game && (
           <>
             <section className="game-seat go-fish-opponent" aria-label="Opponent's hand">
-              <div className="game-avatar go-fish-shark" aria-hidden="true">
-                <img className="go-fish-shark-image" src={shark} alt="" />
-              </div>
+              {game.opponent && (
+                <div className="game-avatar go-fish-shark" aria-hidden="true">
+                  <img
+                    className="go-fish-shark-image"
+                    src={getFishImage(game.opponent.avatarKey)}
+                    alt=""
+                  />
+                </div>
+              )}
               <div className="go-fish-opponent-content">
                 <h2>
                   {game.opponent?.username ??
