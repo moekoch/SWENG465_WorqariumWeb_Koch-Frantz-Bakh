@@ -7,7 +7,14 @@
   text-align: left;
 }
 
-/* ---------- shopkeeper picture ---------- */
+.shop-keeper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
 .shop-portrait {
   position: relative;
   min-height: 460px;
@@ -23,6 +30,7 @@
 }
 .shop-back {
   position: absolute;
+  z-index: 1;
   top: 14px;
   left: 14px;
   display: inline-flex;
@@ -39,6 +47,7 @@
 .shop-back:hover { transform: translateX(-3px) scale(1.04); }
 .shop-sign {
   position: absolute;
+  z-index: 1;
   right: 12px;
   bottom: 12px;
   left: 12px;

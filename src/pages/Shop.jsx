@@ -6,6 +6,7 @@ import BubbleLoader from '../components/BubbleLoader.jsx'
 import { environmentStyle } from '../environmentImages.js'
 import { DEFAULT_FISH_KEY, getFishImage } from '../fishImages.js'
 import { getItemImage } from '../itemImages.js'
+import shopkeeperImage from '../assets/shopkeeper/shopkeeper.png'
 import './Shop.css'
 
 // the two tabs: fish looks and tank decor
@@ -163,6 +164,7 @@ function Shop() {
     <div className="shop-page">
       {/* ---------- the shop and its keeper ---------- */}
       <aside className="shop-portrait environment env-shop" style={environmentStyle('shopBackground')}>
+        <img className="shop-keeper" src={shopkeeperImage} alt="Russ, the shopkeeper" />
         <button type="button" className="shop-back" onClick={() => navigate('/tank')}>
           <IoArrowBack size={14} aria-hidden="true" /> Your Tank
         </button>
