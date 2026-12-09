@@ -197,7 +197,7 @@ function Shop() {
         <section className="shop-greeting">
           <div className="shop-greeting-text" aria-live="polite">
             <span className="shop-eyebrow">RUSS · YOUR SHOPKEEPER</span>
-            <h1>&ldquo;Let&rsquo;s find a little something for you.&rdquo;</h1>
+            <h1>&ldquo;Keep it simple, stupid.&rdquo;</h1>
             <p>Make a little splash. Every unlock is yours to keep.</p>
             <strong>{shopkeeperNote || 'What catches your eye today?'}</strong>
           </div>
@@ -220,8 +220,16 @@ function Shop() {
               id={`shop-tab-${tab.kind}`}
               aria-selected={activeKind === tab.kind}
               aria-controls="shop-products"
+              tabIndex={activeKind === tab.kind ? 0 : -1}
               className="shop-tab"
               onClick={() => setActiveKind(tab.kind)}
+              onKeyDown={(event) => {
+                if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+                event.preventDefault()
+                const other = TABS.find((entry) => entry.kind !== tab.kind)
+                setActiveKind(other.kind)
+                document.getElementById(`shop-tab-${other.kind}`)?.focus()
+              }}
             >
               {tab.label}
             </button>
@@ -229,7 +237,7 @@ function Shop() {
         </div>
 
         {/* ---------- products ---------- */}
-        <section id="shop-products" role="tabpanel" aria-labelledby={`shop-tab-${activeKind}`}>
+        <section id="shop-products" role="tabpanel" tabIndex={0} aria-labelledby={`shop-tab-${activeKind}`}>
           <h2 className="shop-section-title">{activeTab.heading}</h2>
           <p className="shop-section-sub">{activeTab.subheading}</p>
 

@@ -242,7 +242,7 @@ function SpadesX() {
       : "Connecting to the Spades server…"
 
   return (
-    <main
+    <div
       className="scene game-room environment env-games spades-scene"
       style={environmentStyle("gamesBackground")}
     >
@@ -517,7 +517,7 @@ function SpadesX() {
           </>
         )}
       </div>
-    </main>
+    </div>
   )
 }
 

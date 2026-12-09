@@ -1,4 +1,5 @@
 import { useEffect, useReducer } from 'react'
+import { IoPause, IoPlay, IoRefresh } from 'react-icons/io5'
 import AmbientLight from '../components/AmbientLight.jsx'
 import { environmentStyle } from '../environmentImages.js'
 import { useSession } from '../sessionContext.js'
@@ -55,7 +56,7 @@ function Library() {
     const rect = event.currentTarget.getBoundingClientRect()
     move(
       Math.min(0.96, Math.max(0.04, (event.clientX - rect.left) / rect.width)),
-      Math.min(0.95, Math.max(0.12, (event.clientY - rect.top) / rect.height)),
+      Math.min(0.95, Math.max(0.3, (event.clientY - rect.top) / rect.height)),
     )
   }
 
@@ -68,35 +69,20 @@ function Library() {
     return () => clearInterval(intervalId)
   }, [timer.running])
 
+  const phase = buildPhases(timer.focusMinutes)[timer.phase]
+
   return (
     <div className="library-page">
-      <section className="library-card">
-        <header>
-          <h1>The Kelp Library</h1>
-          <p>A shared room for a little deep work.</p>
-        </header>
+      {/* the room fills the page (like the Map), with the focus timer along its top */}
+      <section className="library-stage" aria-labelledby="library-heading">
+        <h1 id="library-heading" className="visually-hidden">The Kelp Library</h1>
+        {/* said once when the timer starts, pauses or rolls into the next phase (not every second) */}
+        <p className="visually-hidden" role="status" aria-live="polite">
+          {timer.running ? `${phase.label} time, ${Math.round(phase.seconds / 60)} minutes.` : ''}
+        </p>
 
         <div className="library-room environment env-library" style={environmentStyle('libraryBackground')} onClick={handleRoomClick}>
           <AmbientLight room="library" />
-          <div className="focus-panel" aria-live="polite" onClick={(e) => e.stopPropagation()}>
-            <span className="focus-eyebrow">SETTLE IN TOGETHER</span>
-            <h2>Find your flow.</h2>
-            <p>{everyone.length} fish in the Library · Chat stays quiet</p>
-
-            <div className="focus-clock">
-              <span className="focus-clock-label">{buildPhases(timer.focusMinutes)[timer.phase].label.toUpperCase()} TOGETHER</span>
-              <span className="focus-clock-time">{formatClock(timer.remaining)}</span>
-              <span className="focus-clock-cycle">{timer.focusMinutes} min focus / {DRIFT_MINUTES} min drift</span>
-            </div>
-
-            <button type="button" className="focus-button focus-button-primary" onClick={() => dispatch('toggle')}>
-              {timer.running ? 'Pause' : 'Join focus session'}
-            </button>
-            <button type="button" className="focus-button" onClick={() => dispatch('reset')}>
-              Reset
-            </button>
-            <small>OPT-IN PRESENCE. NO PRESSURE TO REPLY.</small>
-          </div>
 
           {/* load user's fish */}
           {everyone.map((player) => (
@@ -108,7 +94,25 @@ function Library() {
               chatText={chatBubbles[player.id]?.text}
             />
           ))}
+        </div>
 
+        {/* focus timer: one compact bar, so the bookcases and reading floor stay in view */}
+        <div className="focus-panel">
+          <div className="focus-clock" role="timer" aria-label={`${phase.label} together, ${Math.ceil(timer.remaining / 60)} minutes left`}>
+            <span className="focus-clock-label">{phase.label.toUpperCase()} TOGETHER</span>
+            <span className="focus-clock-time">{formatClock(timer.remaining)}</span>
+          </div>
+          <p className="focus-text">
+            <strong>Find your flow.</strong>
+            <span>{everyone.length} fish here · {timer.focusMinutes} min focus, {DRIFT_MINUTES} min drift · Chat stays quiet</span>
+          </p>
+          <button type="button" className="focus-button focus-button-primary" onClick={() => dispatch('toggle')}>
+            {timer.running ? <IoPause aria-hidden="true" /> : <IoPlay aria-hidden="true" />}
+            {timer.running ? 'Pause' : 'Join focus'}
+          </button>
+          <button type="button" className="focus-button focus-button-icon" onClick={() => dispatch('reset')} aria-label="Reset the focus timer" title="Reset">
+            <IoRefresh aria-hidden="true" />
+          </button>
         </div>
       </section>
     </div>

@@ -16,8 +16,8 @@ export const FISH_IMAGES = {
   schoolingBannerfish,
   linedButterflyfish,
   threadfinButterflyfish,
-  pufferfish,
-  bettaFish,
+  // pufferfish and bettaFish have names below but no art in assets/fish yet;
+  // until it is added they fall back to the default fish (see getFishImage)
 }
 
 // friendly names for screen readers and labels (the server sends names too)

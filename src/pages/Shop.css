@@ -1,6 +1,7 @@
 .shop-page {
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-columns: 380px minmax(0, 1fr);
+  align-items: start; /* the portrait keeps its own size, whatever the product list does */
   gap: 16px;
   padding: 16px;
   box-sizing: border-box;
@@ -16,8 +17,10 @@
   object-position: center top;
 }
 .shop-portrait {
-  position: relative;
-  min-height: 460px;
+  /* one fixed size on every tab, and it stays in view while the products scroll */
+  position: sticky;
+  top: 16px;
+  height: clamp(420px, calc(100svh - var(--chrome-h) - 32px), 640px);
   overflow: hidden;
   border-radius: 24px;
   /* shown until src/assets/environment/shopBackground.jpg is added */
@@ -137,13 +140,14 @@
   gap: 8px;
   padding: 14px;
   background: #fff;
+  border: 1px solid rgba(18, 64, 63, 0.12);
   border-radius: 14px;
   transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .product-card:hover { transform: translateY(-3px); }
 .product-top { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: center; }
 .product-top h3 { margin: 0; font-size: 0.833rem; color: var(--ink); }
-.product-top p { font-size: 0.667rem; }
+.product-top p { font-size: 0.722rem; }
 .product-thumb {
   display: grid;
   place-items: center;
@@ -155,6 +159,7 @@
 }
 .product-thumb img { width: 80%; height: 80%; object-fit: contain; }
 .product-price {
+  margin-top: auto; /* price and button line up along the bottom of every card */
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -163,6 +168,7 @@
   color: var(--text);
 }
 .product-button {
+  min-height: 44px;
   padding: 10px;
   font-size: 0.722rem;
   color: #fff;
@@ -183,6 +189,6 @@
 
 @media (max-width: 860px) {
   .shop-page { grid-template-columns: 1fr; }
-  .shop-portrait { min-height: 220px; }
+  .shop-portrait { position: relative; top: 0; height: 280px; }
   .shop-greeting { flex-direction: column; align-items: flex-start; }
 }

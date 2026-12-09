@@ -1,57 +1,81 @@
-/* Games room hub, laid out like the Figma "Games interior" frame */
-.games-page { padding: 16px; box-sizing: border-box; text-align: left; }
-
-.games-card {
+/* Games room hub: the room fills the page (like the Map) with its heading and buttons on top */
+.games-page {
+  flex: 1;
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 18px;
-  background: rgba(223, 239, 233, 0.92);
-  border-radius: 24px;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 12px;
+  box-sizing: border-box;
+  text-align: left;
 }
 
-.games-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.games-header h1 { font-size: 1.6rem; color: var(--ink); }
-.games-header p { font-size: 0.9rem; }
+/* the artwork is 2000 x 900 like every room, so stations line up with their buttons */
+.games-stage {
+  position: relative;
+  container-type: inline-size;
+  width: min(100%, calc((100svh - var(--chrome-h) - 24px) * 2000 / 900));
+  aspect-ratio: 2000 / 900;
+  overflow: hidden;
+  border-radius: 28px;
+  box-shadow: 0 10px 40px rgba(10, 60, 80, 0.2);
+}
+.games-room {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  background-size: 100% 100%;
+}
+
+/* heading, top left (same card as the Map's) */
+.games-title-card {
+  position: absolute;
+  z-index: 2;
+  top: 4%;
+  left: 3%;
+  max-width: 40%;
+  padding: 1.2cqw 1.8cqw;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 1.6cqw;
+}
+.games-title-card h1 { font-size: clamp(0.889rem, 2.2cqw, 1.6rem); color: var(--ink); }
+.games-title-card p { font-size: clamp(0.611rem, 1.1cqw, 0.833rem); }
+.games-rewards { display: flex; align-items: center; gap: 6px; margin-top: 2px; color: var(--ink); }
 
 .games-outside {
+  position: absolute;
+  z-index: 2;
+  top: 4%;
+  right: 3%;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 28px;
-  font-size: 0.95rem;
+  min-height: 44px;
+  padding: 0 22px;
+  font-size: 0.889rem;
   color: var(--ink);
   background: #fff;
-  border: none;
-  border-radius: 14px;
-  box-shadow: 0 2px 8px rgba(10, 60, 80, 0.08);
+  border: 1.5px solid rgba(18, 64, 63, 0.3);
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(10, 60, 80, 0.16);
   transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .games-outside:hover { transform: translateX(-3px); }
 
-/* the room artwork keeps its shape so stations line up with their buttons */
-.games-room {
-  position: relative;
-  aspect-ratio: 1360 / 520;
-  min-height: 300px;
-  border-radius: 20px;
-  overflow: hidden;
-  background-size: cover;
-  background-position: center;
-}
-
-.games-stations { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.games-stations { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
 .games-station {
   position: absolute;
-  bottom: 4%;
+  bottom: 3%;
   left: calc(var(--station-x) * 100%);
   z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  width: min(25%, 300px);
+  gap: 5px;
+  width: min(24%, 300px);
   transform: translateX(-50%);
+  pointer-events: auto;
 }
 .games-play {
   display: inline-flex;
@@ -59,52 +83,56 @@
   justify-content: center;
   gap: 8px;
   width: 100%;
+  min-height: 44px;
   box-sizing: border-box;
-  padding: 0.6em 1em;
-  font-size: clamp(0.8rem, 1.5vw, 1.05rem);
+  padding: 0.5em 1em;
+  font-size: clamp(0.8rem, 1.4cqw, 1.05rem);
   font-weight: 700;
   color: var(--ink);
   text-decoration: none;
   background: #fff;
+  border: 1.5px solid rgba(18, 64, 63, 0.3);
   border-radius: 14px;
   box-shadow: 0 6px 18px rgba(10, 60, 80, 0.16);
   transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
 }
 .games-play.is-blackjack { background: #dcd8f2; }
 .games-play:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(10, 60, 80, 0.22); }
-.games-blurb { font-size: clamp(0.72rem, 1.2vw, 0.9rem); color: var(--ink); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); }
+.games-blurb {
+  padding: 1px 10px;
+  font-size: clamp(0.7rem, 1.1cqw, 0.85rem);
+  font-weight: 500;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.78);
+  border-radius: 999px;
+}
 .games-friends {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
-  font-size: clamp(0.7rem, 1.1vw, 0.82rem);
+  padding: 5px 12px;
+  font-size: clamp(0.7rem, 1.05cqw, 0.82rem);
   font-weight: 700;
-  color: var(--ink);
+  color: #fff;
   text-decoration: none;
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--ink);
   border-radius: 999px;
 }
-.games-friends:hover { background: #fff; }
+.games-friends:hover { background: #0c2e2d; }
 .games-play:focus-visible,
 .games-friends:focus-visible,
-.games-outside:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.games-outside:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px #fff; }
 
-.games-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  color: var(--ink);
-}
-.games-rewards { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; letter-spacing: 0; }
+.games-caption { display: none; }
 
-/* narrow screens: buttons drop below the artwork in a column */
+/* narrow screens: the picture on top, then the buttons in a column */
 @media (max-width: 760px) {
-  .games-room { aspect-ratio: auto; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; padding-top: 38%; }
-  .games-stations { position: static; display: grid; gap: 10px; padding: 12px; background: rgba(255, 255, 255, 0.55); }
+  .games-page { align-items: stretch; padding: 8px; }
+  .games-stage { width: 100%; aspect-ratio: auto; display: flex; flex-direction: column; gap: 10px; padding: 10px; box-sizing: border-box; background: rgba(255, 255, 255, 0.86); border-radius: 22px; }
+  .games-room { position: relative; inset: auto; order: 1; aspect-ratio: 2000 / 900; border-radius: 16px; }
+  .games-title-card { position: static; max-width: none; padding: 4px; background: none; }
+  .games-outside { position: static; align-self: flex-start; order: 0; }
+  .games-stations { position: static; order: 2; display: grid; gap: 12px; }
   .games-station { position: static; width: auto; transform: none; }
+  .games-caption { display: block; order: 3; font-size: 0.667rem; font-weight: 700; letter-spacing: 0.03em; color: var(--ink); }
 }

@@ -217,7 +217,7 @@ function BlackjackX() {
     game?.opponent?.cardCount ?? game?.opponent?.hand?.length ?? 0
 
   return (
-    <main
+    <div
       className="scene game-room environment env-games blackjack-scene"
       style={environmentStyle("gamesBackground")}
     >
@@ -404,7 +404,7 @@ function BlackjackX() {
           </>
         )}
       </div>
-    </main>
+    </div>
   )
 }
 

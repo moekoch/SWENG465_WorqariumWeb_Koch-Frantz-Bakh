@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { IoArrowForward, IoLockClosedOutline } from 'react-icons/io5'
+import { IoBrush, IoCheckmark, IoClose, IoColorPalette, IoLockClosedOutline, IoPeopleOutline, IoStorefrontOutline } from 'react-icons/io5'
 import { api } from '../api.js'
 import AmbientLight from '../components/AmbientLight.jsx'
 import CoinIcon from '../components/CoinIcon.jsx'
 import SwimmingFish from '../components/SwimmingFish.jsx'
 import { environmentStyle } from '../environmentImages.js'
+import { FISH_TINTS, NATURAL, fishTintName, normalizeFishColor } from '../fishColors.js'
 import { DEFAULT_FISH_KEY, FISH_IMAGES, getFishImage, getFishName } from '../fishImages.js'
 import { WALLET_EVENT } from '../gameResults.js'
 import { getItemImage, getItemScale } from '../itemImages.js'
@@ -13,25 +14,17 @@ import { useSession } from '../sessionContext.js'
 import { useShell } from '../shellContext.js'
 import './Tank.css'
 
-// fish tint choices (same palette the old avatar editor had), with names for screen readers
-const AVATAR_COLORS = [
-  ['#ffffff', 'Natural'], ['#e60000', 'Red'], ['#ff8c32', 'Orange'], ['#fff000', 'Yellow'],
-  ['#00e84a', 'Green'], ['#00740f', 'Forest'], ['#009f89', 'Teal'], ['#00aaff', 'Sky blue'], ['#063cff', 'Blue'],
-  ['#7400ff', 'Violet'], ['#d000ff', 'Purple'], ['#ff00a8', 'Pink'], ['#451c00', 'Brown'],
-  ['#888888', 'Grey'], ['#111111', 'Black'],
-]
-
 // browser storage keys (the first two are what the old Avatar page used)
 const FISH_KEY_STORAGE = 'selectedAvatar'
 const FISH_COLOR_STORAGE = 'selectedAvatarColor'
 const LAYOUT_STORAGE = 'tankLayout'
 
-// decor stands on the floor: y is where its base touches the ground
-const FLOOR = { minX: 0.05, maxX: 0.95, minY: 0.56, maxY: 0.97 }
+// decor stands on the floor of tankBackground.png (2000 x 900): y is where its base touches the ground
+const FLOOR = { minX: 0.04, maxX: 0.96, minY: 0.68, maxY: 0.97 }
 // where new pieces land, so they don't all pile on one spot
 const DROP_SPOTS = [
-  { x: 0.5, y: 0.8 }, { x: 0.22, y: 0.74 }, { x: 0.78, y: 0.74 }, { x: 0.36, y: 0.9 },
-  { x: 0.64, y: 0.9 }, { x: 0.12, y: 0.9 }, { x: 0.88, y: 0.9 }, { x: 0.5, y: 0.66 },
+  { x: 0.52, y: 0.86 }, { x: 0.64, y: 0.74 }, { x: 0.78, y: 0.82 }, { x: 0.42, y: 0.94 },
+  { x: 0.68, y: 0.94 }, { x: 0.88, y: 0.92 }, { x: 0.5, y: 0.72 }, { x: 0.28, y: 0.94 },
 ]
 const NUDGE = 0.02
 
@@ -53,7 +46,7 @@ function Tank() {
 
   // the fish picked in the editor (null = whatever the user is wearing)
   const [pickedFishKey, setPickedFishKey] = useState(null)
-  const [fishColor, setFishColor] = useState(() => localStorage.getItem(FISH_COLOR_STORAGE) ?? AVATAR_COLORS[0][0])
+  const [fishColor, setFishColor] = useState(() => normalizeFishColor(localStorage.getItem(FISH_COLOR_STORAGE)))
   const savedFishKey = localStorage.getItem(FISH_KEY_STORAGE)
   const wornFishKey = self?.avatarKey in FISH_IMAGES ? self.avatarKey : savedFishKey in FISH_IMAGES ? savedFishKey : DEFAULT_FISH_KEY
   const fishKey = pickedFishKey ?? wornFishKey
@@ -75,6 +68,8 @@ function Tank() {
   const [draggingItemId, setDraggingItemId] = useState(null)
   const [selectedItemId, setSelectedItemId] = useState(null)
   const roomRef = useRef(null)
+  const fishButtonRef = useRef(null)
+  const fishEditorRef = useRef(null)
 
   useEffect(() => {
     let cancelled = false
@@ -109,7 +104,7 @@ function Tank() {
     api('/api/users/me/tank')
       .then((saved) => {
         if (cancelled) return
-        if (saved.fishColor && saved.fishColor !== '#ffffff') setFishColor(saved.fishColor)
+        if (saved.fishColor && saved.fishColor !== NATURAL) setFishColor(normalizeFishColor(saved.fishColor))
         if (Object.keys(saved.layout ?? {}).length > 0) setLayout(saved.layout)
       })
       .catch(() => {})
@@ -147,7 +142,7 @@ function Tank() {
     const rect = event.currentTarget.getBoundingClientRect()
     setFishPosition({
       x: clamp((event.clientX - rect.left) / rect.width, 0.06, 0.94),
-      y: clamp((event.clientY - rect.top) / rect.height, 0.3, 0.92),
+      y: clamp((event.clientY - rect.top) / rect.height, 0.28, 0.92),
     })
   }
 
@@ -231,17 +226,45 @@ function Tank() {
     setAnnouncement(`Saved. You're a ${getFishName(fishKey)} now.`)
   }
 
+  // the fish editor takes keyboard focus when it opens and hands it back to its button when it closes
+  const editorWasOpenRef = useRef(false)
+  useEffect(() => {
+    if (isEditingFish) fishEditorRef.current?.focus()
+    else if (editorWasOpenRef.current) fishButtonRef.current?.focus()
+    editorWasOpenRef.current = isEditingFish
+  }, [isEditingFish])
+
+  // Escape closes the fish editor, then decorating
+  useEffect(() => {
+    if (!isEditingFish && !isDecorating) return undefined
+    const onKey = (event) => {
+      if (event.key !== 'Escape') return
+      if (isEditingFish) setIsEditingFish(false)
+      else setIsDecorating(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [isEditingFish, isDecorating])
+
   const placedItems = ownedItems.filter((item) => layout[item._id])
   const fishChoices = Object.keys(FISH_IMAGES)
+  const toggleDecorating = () => {
+    setIsDecorating((on) => !on)
+    setIsEditingFish(false)
+    setSelectedItemId(null)
+  }
+  const toggleFishEditor = () => {
+    setIsEditingFish((open) => !open)
+    setIsDecorating(false)
+    setSelectedItemId(null)
+  }
 
   return (
     <div className="tank-page">
-      <section className="tank-room-card" aria-labelledby="tank-heading">
+      {/* the room fills the page (like the Map), with its controls on top of it */}
+      <section className="tank-stage" aria-labelledby="tank-heading">
+        <h1 id="tank-heading" className="visually-hidden">Your Tank</h1>
         <p className="visually-hidden" role="status" aria-live="polite">{announcement}</p>
-        <header className="tank-room-header">
-          <h1 id="tank-heading">Your Tank</h1>
-          <p>A corner of the aquarium that feels like you.</p>
-        </header>
 
         <div
           ref={roomRef}
@@ -254,7 +277,8 @@ function Tank() {
           <AmbientLight room="tank" />
 
           {placedItems.map((item) => {
-            const position = layout[item._id]
+            // pieces saved in the old, taller room are set down on this floor
+            const position = onFloor(layout[item._id])
             const common = {
               className: `tank-decor${draggingItemId === item._id ? ' is-dragging' : ''}${selectedItemId === item._id ? ' is-selected' : ''}`,
               style: {
@@ -296,115 +320,127 @@ function Tank() {
           />
         </div>
 
-        <footer className="tank-room-footer">
-          <span>{self ? `${self.username.toUpperCase()}'S TANK` : 'YOUR TANK'} · FRIENDS ONLY</span>
-          {isDecorating && <span className="tank-hint">Drag pieces to move them, or select one and use the arrow keys.</span>}
-        </footer>
-      </section>
+        {/* controls: coins (to the store) on the left, fish / decorate / friends on the right */}
+        <div className="tank-bar">
+          <Link to="/shop" className="tank-chip tank-coins">
+            <CoinIcon size={18} /> {points === null ? '…' : points}
+            <span className="visually-hidden">{points === null ? 'Loading coins. ' : ' coins. Visit the '}</span>
+            <IoStorefrontOutline aria-hidden="true" />
+            <span className="tank-chip-label">Store</span>
+          </Link>
+          <div className="tank-bar-buttons">
+            <button ref={fishButtonRef} type="button" className="tank-chip tank-chip-ink" aria-expanded={isEditingFish} aria-controls={isEditingFish ? 'fish-editor' : undefined} aria-label="Customize your fish" onClick={toggleFishEditor}>
+              <IoColorPalette aria-hidden="true" /> <span className="tank-chip-label">Fish</span>
+            </button>
+            <button type="button" className={`tank-chip tank-chip-ink${isDecorating ? ' is-on' : ''}`} onClick={toggleDecorating}>
+              {isDecorating ? <IoCheckmark aria-hidden="true" /> : <IoBrush aria-hidden="true" />}
+              <span className="tank-chip-label">{isDecorating ? 'Done' : 'Decorate'}</span>
+              <span className="visually-hidden">{isDecorating ? ' decorating' : ' your tank'}</span>
+            </button>
+            <button type="button" className="tank-chip tank-chip-ink" onClick={() => setFriendsOpen(true)} aria-label="Invite friends">
+              <IoPeopleOutline aria-hidden="true" /> <span className="tank-chip-label">Invite</span>
+            </button>
+          </div>
+        </div>
 
-      <aside className="tank-side">
-        <section className="tank-card">
-          <h2>Make it yours</h2>
-          <p className="tank-card-text">Plant a corner. Set the light. Invite a little company.</p>
-
-          <button
-            type="button"
-            className="tank-button tank-button-primary"
-            aria-pressed={isDecorating}
-            onClick={() => {
-              setIsDecorating((on) => !on)
-              setSelectedItemId(null)
-            }}
-          >
-            {isDecorating ? 'Done decorating' : 'Edit your tank'} <IoArrowForward aria-hidden="true" />
-          </button>
-          <button type="button" className="tank-button" aria-expanded={isEditingFish} onClick={() => setIsEditingFish((open) => !open)}>
-            Customize your fish <IoArrowForward aria-hidden="true" />
-          </button>
-          <button type="button" className="tank-button" onClick={() => setFriendsOpen(true)}>
-            Invite friends <IoArrowForward aria-hidden="true" />
-          </button>
-
-          {isEditingFish && (
-            <div className="fish-editor">
-              <h3 id="fish-editor-fish">Fish</h3>
-              <div className="fish-editor-fish" role="radiogroup" aria-labelledby="fish-editor-fish">
-                {fishChoices.map((key) => {
-                  const owned = ownsFish(key)
+        {/* decor tray: everything you own, one click to place it or put it away */}
+        {isDecorating && (
+          <div className="tank-tray" role="group" aria-label="Your decor">
+            <p className="tank-tray-hint">
+              {loadError
+                || (ownedItems.length === 0
+                  ? <>No decor yet. <Link to="/shop">Russ has some in the store</Link>.</>
+                  : 'Click a piece to place it or put it away. Drag it, or use the arrow keys, to move it.')}
+            </p>
+            {ownedItems.length > 0 && (
+              <ul className="tank-tray-row">
+                {ownedItems.map((item) => {
+                  const placed = Boolean(layout[item._id])
                   return (
-                    <button
-                      key={key}
-                      type="button"
-                      role="radio"
-                      className={`fish-choice${owned ? '' : ' is-locked'}`}
-                      aria-checked={fishKey === key}
-                      aria-label={owned ? getFishName(key) : `${getFishName(key)} (in the store)`}
-                      onClick={() => (owned ? setPickedFishKey(key) : setFishError(`Find the ${getFishName(key)} in the store first.`))}
-                    >
-                      <img src={getFishImage(key)} alt="" />
-                      {!owned && <IoLockClosedOutline className="fish-lock" aria-hidden="true" />}
-                    </button>
+                    <li key={item._id}>
+                      <button
+                        type="button"
+                        className="tank-tray-item"
+                        aria-pressed={placed}
+                        aria-label={`${placed ? 'Put away' : 'Place'} ${item.name}`}
+                        title={item.name}
+                        onClick={() => togglePlaced(item._id)}
+                      >
+                        <img src={getItemImage(item.imageKey)} alt="" draggable="false" />
+                        {placed && <IoCheckmark className="tank-tray-check" aria-hidden="true" />}
+                      </button>
+                    </li>
                   )
                 })}
-              </div>
-              <h3 id="fish-editor-color">Color</h3>
-              <div className="fish-editor-colors" role="radiogroup" aria-labelledby="fish-editor-color">
-                {AVATAR_COLORS.map(([color, name]) => (
-                  <button
-                    key={color}
-                    type="button"
-                    role="radio"
-                    className="color-choice"
-                    style={{ '--tile-color': color }}
-                    aria-checked={fishColor === color}
-                    aria-label={name}
-                    title={name}
-                    onClick={() => setFishColor(color)}
-                  />
-                ))}
-              </div>
-              {fishError && <p className="tank-error" role="alert">{fishError} {fishError.includes('store') && <Link to="/shop">Visit the store</Link>}</p>}
-              <button type="button" className="tank-button tank-button-primary" onClick={saveFish}>
-                Save fish
-              </button>
-            </div>
-          )}
-        </section>
-
-        <section className="tank-card" aria-labelledby="decor-heading">
-          <h3 id="decor-heading">Your space</h3>
-          {loadError && <p className="tank-card-text">{loadError}</p>}
-          {!loadError && ownedItems.length === 0 && (
-            <p className="tank-card-text">
-              Nothing to place yet. <Link to="/shop">Find something in the store</Link>.
-            </p>
-          )}
-          <ul className="decor-list">
-            {ownedItems.map((item) => (
-              <li key={item._id} className={`decor-row${layout[item._id] ? ' is-placed' : ''}`}>
-                <img src={getItemImage(item.imageKey)} alt="" />
-                <span>{item.name}</span>
-                <button type="button" className="decor-toggle" onClick={() => togglePlaced(item._id)} aria-label={`${layout[item._id] ? 'Put away' : 'Place'} ${item.name}`}>
-                  {layout[item._id] ? 'Put away' : 'Place'}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="tank-card tank-store-card">
-          <div>
-            <h3>Your fish, your style.</h3>
-            <p className="tank-card-text">Accessories, colorations &amp; fish types.</p>
-            <p className="tank-coins">
-              <CoinIcon size={18} /> {points === null ? '…' : `${points} coins`}
-            </p>
+              </ul>
+            )}
           </div>
-          <Link to="/shop" className="tank-button tank-button-primary tank-store-link">
-            Visit shop →
-          </Link>
-        </section>
-      </aside>
+        )}
+
+        {/* fish editor: a small panel over the corner of the room (your fish in the room shows the change) */}
+        {isEditingFish && (
+          <div id="fish-editor" ref={fishEditorRef} tabIndex={-1} className="fish-editor" role="dialog" aria-labelledby="fish-editor-title">
+            <header className="fish-editor-top">
+              <h2 id="fish-editor-title">Your fish</h2>
+              <button type="button" className="fish-editor-close" onClick={() => setIsEditingFish(false)} aria-label="Close">
+                <IoClose aria-hidden="true" />
+              </button>
+            </header>
+            <p className="fish-editor-text">This is the fish everyone sees on the map and in the library.</p>
+
+            <h3 id="fish-editor-fish">Fish <span>{getFishName(fishKey)}</span></h3>
+            <div className="fish-editor-fish" role="group" aria-labelledby="fish-editor-fish">
+              {fishChoices.map((key) => {
+                const owned = ownsFish(key)
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    className={`fish-choice${owned ? '' : ' is-locked'}`}
+                    aria-pressed={fishKey === key}
+                    aria-label={owned ? getFishName(key) : `${getFishName(key)} (in the store)`}
+                    title={getFishName(key)}
+                    onClick={() => (owned ? setPickedFishKey(key) : setFishError(`Find the ${getFishName(key)} in the store first.`))}
+                  >
+                    <img src={getFishImage(key)} alt="" />
+                    {!owned && <IoLockClosedOutline className="fish-lock" aria-hidden="true" />}
+                  </button>
+                )
+              })}
+            </div>
+
+            <h3 id="fish-editor-color">Color <span>{fishTintName(fishColor)}</span></h3>
+            <div className="fish-editor-colors" role="group" aria-labelledby="fish-editor-color">
+              {FISH_TINTS.map(([color, name]) => (
+                <button
+                  key={color}
+                  type="button"
+                  className={`color-choice${color === '#4a5a6c' || color === '#5c8df0' || color === '#4fae7c' || color === '#9a7cf2' ? ' is-dark' : ''}`}
+                  style={{ '--tile-color': color }}
+                  aria-pressed={fishColor === color}
+                  aria-label={color === NATURAL ? 'Natural, no tint' : name}
+                  title={name}
+                  onClick={() => setFishColor(color)}
+                >
+                  {fishColor === color && <IoCheckmark aria-hidden="true" />}
+                </button>
+              ))}
+            </div>
+
+            {fishError && <p className="tank-error" role="alert">{fishError} {fishError.includes('store') && <Link to="/shop">Visit the store</Link>}</p>}
+            <button type="button" className="tank-save" onClick={saveFish}>
+              Save fish
+            </button>
+          </div>
+        )}
+
+        {/* whose tank this is, and a nudge when it is still bare */}
+        <p className="tank-caption">
+          {!isDecorating && !loadError && placedItems.length === 0
+            ? (ownedItems.length > 0 ? 'Your tank is waiting. Choose Decorate to place your decor.' : 'Find decor in the store, then place it here.')
+            : `${self ? `${self.username.toUpperCase()}'S TANK` : 'YOUR TANK'} · FRIENDS ONLY`}
+        </p>
+      </section>
     </div>
   )
 }

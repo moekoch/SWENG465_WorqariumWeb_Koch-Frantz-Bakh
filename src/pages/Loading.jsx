@@ -2,9 +2,9 @@ import BubbleLoader from '../components/BubbleLoader.jsx'
 
 function Loading() {
   return (
-    <main className="scene">
+    <div className="scene">
       <BubbleLoader label="Loading…" />
-    </main>
+    </div>
   )
 }
 

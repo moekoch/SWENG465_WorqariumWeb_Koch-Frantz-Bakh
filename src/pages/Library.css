@@ -1,67 +1,86 @@
-.library-page { padding: 16px; box-sizing: border-box; text-align: left; }
-.library-card {
+/* The Kelp Library: the room fills the page (like the Map) with the focus timer along its top */
+.library-page {
+  flex: 1;
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 18px;
-  background: rgba(255, 255, 255, 0.7);
-  border-radius: 24px;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 12px;
+  box-sizing: border-box;
+  text-align: left;
 }
-.library-card h1 { font-size: 1.556rem; color: var(--ink); }
 
-.library-room {
+/* the artwork is 2000 x 900 (art-src/library.py), so the stage keeps that shape */
+.library-stage {
   position: relative;
-  aspect-ratio: 1360 / 520; /* libraryBackground.png */
-  min-height: 360px;
+  width: min(100%, calc((100svh - var(--chrome-h) - 24px) * 2000 / 900));
+  aspect-ratio: 2000 / 900;
   overflow: hidden;
-  border-radius: 20px;
+  border-radius: 28px;
+  box-shadow: 0 10px 40px rgba(10, 60, 80, 0.2);
+}
+.library-room {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size; /* lets fish size themselves in cqw units */
+  overflow: hidden;
+  border-radius: inherit;
   background-size: cover;
-  background-position: left center;
+  background-position: center bottom;
+  cursor: pointer;
 }
 
+/* focus timer: sits over the calm top of the picture (wall, lamp cords, top of the window) */
 .focus-panel {
   position: absolute;
-  top: 5%;
-  right: 3%;
+  z-index: 200;
+  top: 12px;
+  left: 50%;
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: min(300px, 44%);
-  padding: 20px;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 8px 10px 8px 18px;
   box-sizing: border-box;
   color: #fff;
   background: rgba(18, 64, 63, 0.94);
-  border-radius: 20px;
+  border-radius: 22px;
+  box-shadow: 0 8px 22px rgba(10, 60, 80, 0.22);
+  transform: translateX(-50%);
 }
-.focus-panel h2 { margin: 0; color: #fff; font-size: 1.333rem; }
-.focus-panel p { color: rgba(255, 255, 255, 0.8); font-size: 0.722rem; }
-.focus-eyebrow { font-size: 0.611rem; font-weight: 800; letter-spacing: 0.08em; color: var(--lime); }
-.focus-clock {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 12px 14px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 14px;
-}
-.focus-clock-label { font-size: 0.611rem; font-weight: 800; letter-spacing: 0.06em; }
-.focus-clock-time { font-size: 2.667rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.focus-clock-cycle { font-size: 0.667rem; color: rgba(255, 255, 255, 0.75); }
+.focus-clock { display: flex; flex-direction: column; }
+.focus-clock-label { font-size: 0.556rem; font-weight: 800; letter-spacing: 0.08em; color: var(--lime); }
+.focus-clock-time { font-size: 1.889rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.focus-text { display: flex; flex-direction: column; min-width: 0; font-size: 0.722rem; line-height: 1.35; color: rgba(255, 255, 255, 0.86); }
+.focus-text strong { font-size: 0.889rem; color: #fff; }
 .focus-button {
-  padding: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 18px;
   font: 700 0.833rem/1 var(--sans);
+  white-space: nowrap;
   color: #fff;
-  background: rgba(255, 255, 255, 0.14);
-  border: none;
-  border-radius: 12px;
+  background: transparent;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
   transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .focus-button:hover { transform: translateY(-2px) scale(1.02); }
-.focus-button-primary { color: var(--ink); background: var(--lime); }
+.focus-button-primary { color: var(--ink); background: var(--lime); border-color: var(--lime); }
+.focus-button-icon { width: 44px; padding: 0; font-size: 1.05rem; }
 .focus-button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.focus-panel small { font-size: 0.556rem; letter-spacing: 0.05em; color: rgba(255, 255, 255, 0.7); }
 
+/* narrower windows drop the extra line of text */
+@media (max-width: 1000px) {
+  .focus-text { display: none; }
+}
+/* small screens: a taller room, cropped to the middle of the picture */
 @media (max-width: 700px) {
-  .focus-panel { position: static; width: auto; margin: 12px; }
-  .library-room { aspect-ratio: auto; display: flex; flex-direction: column; justify-content: flex-end; }
+  .library-page { align-items: stretch; padding: 8px; }
+  .library-stage { width: 100%; aspect-ratio: auto; min-height: 420px; border-radius: 22px; }
+  .focus-panel { gap: 10px; padding-left: 14px; }
 }

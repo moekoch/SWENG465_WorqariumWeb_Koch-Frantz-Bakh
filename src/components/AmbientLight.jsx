@@ -5,21 +5,30 @@ import './AmbientLight.css'
 // motion on they simply stay lit.
 const GLOWS = {
   map: [
-    { x: 0.52, y: 0.31, size: 0.07, tone: 'warm' }, // lamp inside Your Tank
-    { x: 0.75, y: 0.25, size: 0.05, tone: 'warm', delay: 1.8 }, // arcade star
+    { x: 0.215, y: 0.258, size: 0.05, tone: 'warm', delay: 0.9 }, // light on top of the Library dome
+    { x: 0.522, y: 0.37, size: 0.07, tone: 'warm' }, // lamp inside Your Tank
+    { x: 0.81, y: 0.245, size: 0.05, tone: 'warm', delay: 1.8 }, // arcade star
   ],
   tank: [
-    { x: 0.31, y: 0.36, size: 0.3, tone: 'warm' }, // standing lamp
-    { x: 0.475, y: 0.28, size: 0.32, tone: 'cool', delay: 2.4 }, // porthole
+    { x: 0.31, y: 0.31, size: 0.18, tone: 'warm' }, // standing lamp
+    { x: 0.5, y: 0.29, size: 0.3, tone: 'cool', delay: 2.4 }, // porthole
   ],
   library: [
-    { x: 0.24, y: 0.285, size: 0.08, tone: 'warm' },
-    { x: 0.433, y: 0.35, size: 0.08, tone: 'warm', delay: 1.3 },
-    { x: 0.56, y: 0.285, size: 0.08, tone: 'warm', delay: 2.6 },
-    { x: 0.425, y: 0.53, size: 0.06, tone: 'warm', delay: 0.7 },
-    { x: 0.593, y: 0.53, size: 0.06, tone: 'warm', delay: 3.1 },
+    // the six hanging lamps, then the lamp on the reading table (libraryBackground.png, 2000 x 900)
+    { x: 0.1, y: 0.167, size: 0.07, tone: 'warm' },
+    { x: 0.295, y: 0.189, size: 0.07, tone: 'warm', delay: 1.3 },
+    { x: 0.41, y: 0.278, size: 0.07, tone: 'warm', delay: 2.6 },
+    { x: 0.59, y: 0.278, size: 0.07, tone: 'warm', delay: 0.7 },
+    { x: 0.705, y: 0.189, size: 0.07, tone: 'warm', delay: 3.1 },
+    { x: 0.9, y: 0.167, size: 0.07, tone: 'warm', delay: 1.9 },
+    { x: 0.575, y: 0.69, size: 0.06, tone: 'warm', delay: 2.2 },
   ],
-  games: [],
+  games: [
+    // the three pearl lamps
+    { x: 0.105, y: 0.21, size: 0.07, tone: 'warm' },
+    { x: 0.5, y: 0.167, size: 0.07, tone: 'warm', delay: 1.6 },
+    { x: 0.895, y: 0.21, size: 0.07, tone: 'warm', delay: 3 },
+  ],
 }
 
 // Soft light shafts, a slow caustic shimmer and the room's lamp glows.

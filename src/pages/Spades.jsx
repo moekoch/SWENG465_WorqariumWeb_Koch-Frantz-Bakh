@@ -401,7 +401,7 @@ function Spades() {
   const trickCards = game?.trick ?? []
 
   return (
-    <main
+    <div
       className="scene game-room environment env-games spades-scene"
       style={environmentStyle("gamesBackground")}
     >
@@ -659,7 +659,7 @@ function Spades() {
           </section>
         </div>
       )}
-    </main>
+    </div>
   )
 }
 

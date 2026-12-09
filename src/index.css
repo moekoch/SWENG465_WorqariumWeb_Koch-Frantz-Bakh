@@ -17,13 +17,13 @@
   --dark-blue-hover: #0c2e2d;
 
   /* semantic colors */
-  --text: #4f6b69;
+  --text: #3f5c5a; /* 6.5:1 on the mint surfaces */
   --text-h: #000000;
   --error: #b3261e; /* readable red (4.5:1 on white) */
   --bg: var(--blue-gray);
 
   /* frosted card background */
-  --surface: rgba(255, 255, 255, 0.7);
+  --surface: rgba(255, 255, 255, 0.86);
 
   /* corner radius */
   --radius: 16px;

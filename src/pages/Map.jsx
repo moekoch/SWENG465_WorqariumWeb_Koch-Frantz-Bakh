@@ -13,31 +13,31 @@ const SWIM_BOUNDS = { minX: 0.04, maxX: 0.96, minY: 0.12, maxY: 0.95 }
 
 // The three places on the map. `hit` is the clickable area over the artwork and
 // `swimTo` is where your fish swims to before the door "opens".
-// All numbers are fractions (0 to 1) of mapBackground.png (1800 x 900).
+// All numbers are fractions (0 to 1) of mapBackground.png (2000 x 900, art-src/rooms.py).
 const HOTSPOTS = [
   {
     id: 'library',
     label: 'Library',
     blurb: 'Co-working',
     to: '/library',
-    hit: { left: 0.02, top: 0.24, width: 0.37, height: 0.5 },
-    swimTo: { x: 0.3, y: 0.8 },
+    hit: { left: 0.03, top: 0.25, width: 0.37, height: 0.52 },
+    swimTo: { x: 0.36, y: 0.86 },
   },
   {
     id: 'tank',
     label: 'Your Tank',
     blurb: 'Your own space · Friends only',
     to: '/tank',
-    hit: { left: 0.44, top: 0.19, width: 0.16, height: 0.33 },
-    swimTo: { x: 0.53, y: 0.6 },
+    hit: { left: 0.42, top: 0.2, width: 0.17, height: 0.37 },
+    swimTo: { x: 0.505, y: 0.64 },
   },
   {
     id: 'games',
     label: 'Games',
     blurb: 'Friendly rounds',
     to: '/games',
-    hit: { left: 0.74, top: 0.22, width: 0.22, height: 0.3 },
-    swimTo: { x: 0.8, y: 0.6 },
+    hit: { left: 0.69, top: 0.16, width: 0.24, height: 0.4 },
+    swimTo: { x: 0.79, y: 0.62 },
   },
 ]
 
@@ -129,10 +129,10 @@ function WorldMap() {
               height: `${hotspot.hit.height * 100}%`,
             }}
             onClick={(event) => handleHotspotClick(event, hotspot)}
-            aria-label={`${hotspot.label}. ${hotspot.blurb}`}
           >
             <span className="map-hotspot-label">
               <strong>{hotspot.label}</strong>
+              <span className="visually-hidden">. </span>
               <small>{hotspot.blurb}</small>
             </span>
           </button>

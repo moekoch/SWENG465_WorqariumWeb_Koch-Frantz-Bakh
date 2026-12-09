@@ -1,3 +1,4 @@
+import { normalizeFishColor } from "../fishColors.js"
 import "./Profile.css"
 import { useNavigate } from "react-router-dom"
 import { getFishImage } from "../fishImages.js"
@@ -33,10 +34,10 @@ function Profile() {
   }, [])
   const selectedAvatar = localStorage.getItem("selectedAvatar")
   const avatarImage = avatarImages[selectedAvatar] ?? blueTang
-  const avatarColor = localStorage.getItem("selectedAvatarColor") ?? "#ffffff"
+  const avatarColor = normalizeFishColor(localStorage.getItem("selectedAvatarColor"))
 
   return (
-    <main className="scene">
+    <div className="scene">
       <section
         className="card card-center profile-card"
         aria-labelledby="profile-heading"
@@ -69,8 +70,8 @@ function Profile() {
           </div>
           <div className="profile-info-group">
             <h1 id="profile-heading">{self?.username ?? "Username"}</h1>
-            <h2 id="profile-subheading">{account?.email ?? ""}</h2>
-            {record && record.overall.played > 0 && (
+            {account?.email && <p id="profile-subheading" className="profile-email">{account.email}</p>}
+            {record?.overall?.played > 0 && (
               <p className="profile-record">
                 {record.overall.wins} wins · {record.overall.losses} losses · {record.overall.draws} ties
               </p>
@@ -95,7 +96,7 @@ function Profile() {
           </ul>
         </section>
       </section>
-    </main>
+    </div>
   )
 }
 

@@ -139,7 +139,7 @@ function GoFishX() {
   )
 
   return (
-    <main
+    <div
       className="scene game-room environment env-games go-fish-scene"
       style={environmentStyle("gamesBackground")}
     >
@@ -302,7 +302,7 @@ function GoFishX() {
           </>
         )}
       </div>
-    </main>
+    </div>
   )
 }
 

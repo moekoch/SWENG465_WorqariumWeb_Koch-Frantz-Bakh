@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { API_URL } from "../api.js"
 import AmbientBubbles from "../components/AmbientBubbles.jsx"
@@ -52,6 +52,11 @@ function Register() {
       setSubmitting(false)
     }
   }
+
+  // name the page for the browser tab and screen readers
+  useEffect(() => {
+    document.title = 'Create an account · Worquarium'
+  }, [])
 
   return (
     <main className="auth-scene environment env-map" style={environmentStyle("mapBackground")}>
