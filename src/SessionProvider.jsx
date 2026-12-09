@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from './api.js'
+import { announceReward } from './gameResults.js'
 import { connectSocket, disconnectSocket } from './socket.js'
 import { SessionContext } from './sessionContext.js'
 import { useLocation } from 'react-router-dom'
@@ -24,7 +25,9 @@ export function SessionProvider({ children }) {
 
   // ref so connect handler always sees latest room
   const roomRef = useRef(room)
-  roomRef.current = room
+  useEffect(() => {
+    roomRef.current = room
+  }, [room])
 
   // user's fish
   const [self, setSelf] = useState(null)
@@ -157,6 +160,10 @@ export function SessionProvider({ children }) {
     socket.on('moderation:muted', handleMuted)
     socket.on('moderation:unmuted', handleUnmuted)
     socket.on('moderation:warning', handleWarning)
+    // a match against other people paid out (the server records those itself)
+    const handleReward = (reward) => announceReward(reward)
+    socket.on('wallet:reward', handleReward)
+
     socket.onAny(handleAnyEvent)
     socket.on('session:error', handleSessionError)
     socket.on('connect_error', handleConnectError)
@@ -176,6 +183,7 @@ export function SessionProvider({ children }) {
       socket.off('moderation:muted', handleMuted)
       socket.off('moderation:unmuted', handleUnmuted)
       socket.off('moderation:warning', handleWarning)
+      socket.off('wallet:reward', handleReward)
       socket.offAny(handleAnyEvent)
       socket.off('session:error', handleSessionError)
       socket.off('connect_error', handleConnectError)

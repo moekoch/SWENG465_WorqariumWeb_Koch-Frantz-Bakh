@@ -7,15 +7,16 @@
   background: rgba(255, 255, 255, 0.7);
   border-radius: 24px;
 }
-.library-card h1 { font-size: 28px; color: var(--ink); }
+.library-card h1 { font-size: 1.556rem; color: var(--ink); }
 
 .library-room {
   position: relative;
-  aspect-ratio: 1376 / 768;
+  aspect-ratio: 1360 / 520; /* libraryBackground.png */
   min-height: 360px;
   overflow: hidden;
   border-radius: 20px;
-  background-size: 100% 100%;
+  background-size: cover;
+  background-position: left center;
 }
 
 .focus-panel {
@@ -32,9 +33,9 @@
   background: rgba(18, 64, 63, 0.94);
   border-radius: 20px;
 }
-.focus-panel h2 { margin: 0; color: #fff; font-size: 24px; }
-.focus-panel p { color: rgba(255, 255, 255, 0.8); font-size: 13px; }
-.focus-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: var(--lime); }
+.focus-panel h2 { margin: 0; color: #fff; font-size: 1.333rem; }
+.focus-panel p { color: rgba(255, 255, 255, 0.8); font-size: 0.722rem; }
+.focus-eyebrow { font-size: 0.611rem; font-weight: 800; letter-spacing: 0.08em; color: var(--lime); }
 .focus-clock {
   display: flex;
   flex-direction: column;
@@ -43,12 +44,12 @@
   background: rgba(255, 255, 255, 0.1);
   border-radius: 14px;
 }
-.focus-clock-label { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; }
-.focus-clock-time { font-size: 48px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.focus-clock-cycle { font-size: 12px; color: rgba(255, 255, 255, 0.75); }
+.focus-clock-label { font-size: 0.611rem; font-weight: 800; letter-spacing: 0.06em; }
+.focus-clock-time { font-size: 2.667rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.focus-clock-cycle { font-size: 0.667rem; color: rgba(255, 255, 255, 0.75); }
 .focus-button {
   padding: 12px;
-  font: 700 15px/1 var(--sans);
+  font: 700 0.833rem/1 var(--sans);
   color: #fff;
   background: rgba(255, 255, 255, 0.14);
   border: none;
@@ -58,7 +59,7 @@
 .focus-button:hover { transform: translateY(-2px) scale(1.02); }
 .focus-button-primary { color: var(--ink); background: var(--lime); }
 .focus-button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.focus-panel small { font-size: 10px; letter-spacing: 0.05em; color: rgba(255, 255, 255, 0.7); }
+.focus-panel small { font-size: 0.556rem; letter-spacing: 0.05em; color: rgba(255, 255, 255, 0.7); }
 
 @media (max-width: 700px) {
   .focus-panel { position: static; width: auto; margin: 12px; }

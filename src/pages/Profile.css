@@ -109,4 +109,4 @@
     align-items: center;
   }
 }
-.profile-record { margin-top: 4px; font-size: 14px; font-weight: 700; color: var(--ink); }
+.profile-record { margin-top: 4px; font-size: 0.778rem; font-weight: 700; color: var(--ink); }

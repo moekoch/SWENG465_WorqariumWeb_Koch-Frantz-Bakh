@@ -1,0 +1,174 @@
+/* shared card-game frame (CardTable.jsx): every game looks and works the same */
+.card-game {
+  position: relative;
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+  background-size: cover;
+  background-position: center;
+  text-align: left;
+}
+/* frost the room so the table reads clearly over the artwork */
+.card-game::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(225, 243, 237, 0.55);
+  backdrop-filter: blur(3px);
+}
+.cg-frame {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(1100px, 100%);
+}
+
+.cg-header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 20px;
+  box-shadow: 0 6px 20px rgba(10, 60, 80, 0.12);
+}
+.cg-title { text-align: center; }
+.cg-title h1 { font-size: 1.5rem; color: var(--ink); }
+.cg-title p { font-size: 0.8rem; }
+.cg-header-actions { display: flex; gap: 8px; }
+.cg-icon-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 0.8rem;
+  color: var(--ink);
+  background: var(--mint);
+  border: none;
+  border-radius: 12px;
+}
+.cg-icon-button:hover { background: #d6efe7; }
+.cg-icon-button svg { font-size: 1.1rem; }
+
+.cg-scores { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cg-score {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 999px;
+}
+.cg-score strong { font-size: 1rem; }
+.cg-score.is-highlight { background: var(--lime); }
+
+.cg-message {
+  min-height: 1.5em;
+  padding: 10px 16px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--ink);
+  background: #fffbea;
+  border-radius: 14px;
+}
+
+/* the felt: a deep teal oval like the Spades table in the art */
+.cg-table {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  background: radial-gradient(ellipse at center, #2f7f7c 0%, #1f5f5e 70%, #194f4e 100%);
+  border: 6px solid #9fd8cb;
+  border-radius: 32px;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.25), 0 10px 30px rgba(10, 60, 80, 0.25);
+}
+.cg-seat {
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px solid transparent;
+  border-radius: 20px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.cg-seat.is-active { border-color: var(--lime); background: rgba(212, 240, 112, 0.12); }
+.cg-seat-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; color: #fff; }
+.cg-seat-header h2 { margin: 0; font-size: 1rem; color: #fff; }
+.cg-seat-detail { font-size: 0.8rem; opacity: 0.9; }
+.cg-turn-chip { margin-left: auto; padding: 2px 10px; font-size: 0.72rem; font-weight: 700; color: var(--ink); background: var(--lime); border-radius: 999px; }
+.cg-avatar { display: inline-flex; width: 52px; height: 36px; }
+.cg-avatar img { width: 100%; height: 100%; object-fit: contain; }
+
+.cg-hand { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; min-height: 92px; }
+.cg-empty { align-self: center; font-size: 0.85rem; color: rgba(255, 255, 255, 0.85); }
+.cg-center { display: flex; align-items: center; justify-content: center; gap: 24px; color: #fff; }
+.cg-pile { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.8rem; color: #fff; }
+
+/* cards */
+.pc {
+  position: relative;
+  display: inline-block;
+  padding: 0;
+  line-height: 0;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+  animation: pc-deal 0.35s cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+.pc-image { width: 100%; height: auto; border-radius: 8px; }
+.pc-sm { width: 46px; }
+.pc-md { width: 68px; }
+.pc-lg { width: 88px; }
+.pc.is-selectable { cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.pc.is-selectable:hover:not(:disabled),
+.pc.is-selectable:focus-visible { transform: translateY(-8px); box-shadow: 0 10px 16px rgba(0, 0, 0, 0.35); }
+.pc.is-selectable:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+.pc.is-selected { transform: translateY(-12px); outline: 3px solid var(--lime); outline-offset: 2px; }
+.pc:disabled { cursor: not-allowed; filter: saturate(0.7) brightness(0.92); }
+@keyframes pc-deal { from { opacity: 0; transform: translateY(-14px) rotate(-4deg); } }
+/* overlapping fan for opponents' face-down hands */
+.cg-fan .pc + .pc { margin-left: -30px; }
+
+.cg-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.cg-actions button {
+  min-width: 120px;
+  min-height: 48px;
+  padding: 12px 22px;
+  font-size: 1rem;
+  border-radius: 14px;
+}
+.cg-actions .btn-primary,
+.cg-actions .btn-secondary { font-size: 1rem; }
+.cg-actions .btn-secondary { background: #fff; }
+.cg-actions button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.cg-footnote { font-size: 0.72rem; text-align: center; color: var(--ink); }
+
+/* dialogs */
+.cg-rules { width: min(560px, calc(100% - 32px)); text-align: left; }
+.cg-rules-body { display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem; }
+.cg-rules-body h3 { margin: 6px 0 0; font-size: 1rem; color: var(--ink); }
+.cg-rules-body ul { margin: 0; padding-left: 1.2em; }
+.cg-game-over.is-win h2 { color: #2c7a3d; }
+.cg-reward { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; font-weight: 700; color: var(--ink); }
+
+@media (max-width: 760px) {
+  .cg-header { grid-template-columns: 1fr auto; }
+  .cg-title { grid-column: 1 / -1; grid-row: 1; }
+  .cg-icon-button span { display: none; }
+  .pc-md { width: 54px; }
+  .pc-lg { width: 64px; }
+}
+
+/* completed books as little chips */
+.cg-books { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 220px; }
+.cg-books b { padding: 2px 7px; font-size: 0.78rem; color: var(--ink); background: #fffbea; border-radius: 6px; }

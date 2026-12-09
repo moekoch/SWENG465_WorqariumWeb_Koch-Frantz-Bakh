@@ -1,0 +1,27 @@
+.reward-toast-region {
+  position: fixed;
+  top: 96px;
+  left: 50%;
+  z-index: 2000;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.reward-toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  text-align: left;
+  color: var(--ink);
+  background: #fffbea;
+  border: 2px solid #efe0a8;
+  border-radius: 18px;
+  box-shadow: 0 12px 30px rgba(10, 60, 80, 0.22);
+  animation: reward-toast-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), reward-toast-out 0.4s ease-in 3.8s forwards;
+}
+.reward-toast strong { display: block; font-size: 1.05rem; }
+.reward-toast span { font-size: 0.8rem; color: var(--text); }
+.reward-toast .coin-icon { animation: reward-coin-spin 1.2s ease-out; }
+@keyframes reward-toast-in { from { opacity: 0; transform: translateY(-16px) scale(0.9); } }
+@keyframes reward-toast-out { to { opacity: 0; transform: translateY(-10px); } }
+@keyframes reward-coin-spin { from { transform: rotateY(0deg); } to { transform: rotateY(720deg); } }

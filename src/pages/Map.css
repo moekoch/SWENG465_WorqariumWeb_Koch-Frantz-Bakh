@@ -8,12 +8,12 @@
   box-sizing: border-box;
 }
 
-/* the artwork is 1376 x 768, so the stage keeps that shape and every fraction lines up */
+/* the artwork is 1800 x 900, so the stage keeps that shape and every fraction lines up */
 .map-stage {
   position: relative;
   container-type: inline-size; /* lets fish size themselves in cqw units */
-  width: min(100%, calc((100svh - var(--chrome-h) - 24px) * 1.7917));
-  aspect-ratio: 1376 / 768;
+  width: min(100%, calc((100svh - var(--chrome-h) - 24px) * 2));
+  aspect-ratio: 1800 / 900;
   overflow: hidden;
   border-radius: 28px;
   background-color: #2a8aa5;
@@ -35,11 +35,11 @@
   pointer-events: none;
 }
 .map-title-card h1 {
-  font-size: clamp(16px, 2.4cqw, 30px);
+  font-size: clamp(0.889rem, 2.4cqw, 1.667rem);
   color: var(--ink);
 }
 .map-title-card p {
-  font-size: clamp(11px, 1.15cqw, 15px);
+  font-size: clamp(0.611rem, 1.15cqw, 0.833rem);
 }
 
 /* transparent button over each place with a speech-bubble label */
@@ -78,11 +78,11 @@
   transform: translateX(-50%) translateY(-6px) scale(1.06);
 }
 .map-hotspot-label strong {
-  font-size: clamp(13px, 1.7cqw, 22px);
+  font-size: clamp(0.722rem, 1.7cqw, 1.222rem);
   color: var(--ink);
 }
 .map-hotspot-label small {
-  font-size: clamp(10px, 1cqw, 13px);
+  font-size: clamp(0.556rem, 1cqw, 0.722rem);
   color: var(--text);
 }
 @keyframes map-label-bob {
@@ -131,6 +131,6 @@
   transform: translate(-50%, -50%);
 }
 .map-error {
-  font-size: 16px;
+  font-size: 0.889rem;
   max-width: 70%;
 }

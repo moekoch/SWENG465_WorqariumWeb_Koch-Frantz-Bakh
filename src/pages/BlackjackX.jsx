@@ -226,7 +226,7 @@ function BlackjackX() {
         type="button"
         onClick={() => navigate("/games")}
       >
-        ← Back
+        ← Games room
       </button>
 
       <div className="game-table blackjack-table blackjack-multiplayer-table">

@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom"
 
-function JoinSession({ onJoin }) {
+function JoinSession() {
   const navigate = useNavigate()
 
   return (

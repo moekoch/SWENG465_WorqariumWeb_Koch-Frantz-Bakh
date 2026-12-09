@@ -45,7 +45,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 22px;
+  font-size: 1.222rem;
   font-weight: 800;
   color: var(--ink);
 }
@@ -64,8 +64,8 @@
   50%      { transform: translateY(-4px); }
 }
 
-.auth-card h1 { font-size: 30px; color: var(--ink); }
-.auth-intro { margin-top: 4px; font-size: 14px; }
+.auth-card h1 { font-size: 1.667rem; color: var(--ink); }
+.auth-intro { margin-top: 4px; font-size: 0.778rem; }
 
 .auth-card .form { align-items: stretch; gap: 14px; }
 .auth-card .field label { color: var(--ink); }
@@ -80,7 +80,7 @@
 .auth-submit {
   margin-top: 4px;
   padding: 14px;
-  font-size: 16px;
+  font-size: 0.889rem;
   color: #fff;
   background: var(--ink);
   border: none;
@@ -111,7 +111,7 @@
 .auth-card .form-link a { color: var(--ink); text-decoration-thickness: 2px; }
 .auth-error {
   padding: 10px 14px;
-  font-size: 14px;
+  font-size: 0.778rem;
   font-weight: 700;
   color: #b3261e;
   background: #fdecea;

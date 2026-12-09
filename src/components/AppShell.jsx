@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { IoPeopleOutline, IoBookOutline } from 'react-icons/io5'
 import { clearToken } from '../api.js'
@@ -13,6 +13,7 @@ import BubbleLoader from './BubbleLoader.jsx'
 import ChatBar from './ChatBar.jsx'
 import Dock from './Dock.jsx'
 import FriendsPanel from './FriendsPanel.jsx'
+import RewardToast from './RewardToast.jsx'
 import './AppShell.css'
 
 // breadcrumb text for each route (longest matching prefix wins)
@@ -37,6 +38,19 @@ function ShellFrame() {
   const [friendsOpen, setFriendsOpen] = useState(false)
 
   const roomName = ROOM_NAMES.find(([prefix]) => pathname.startsWith(prefix))?.[1] ?? ''
+
+  // name the page for the browser tab and screen readers, and move focus to the
+  // new page so keyboard and screen-reader users start at the top of it
+  const mainRef = useRef(null)
+  const firstPageRef = useRef(true)
+  useEffect(() => {
+    document.title = roomName ? `${roomName} · Worquarium` : 'Worquarium'
+    if (firstPageRef.current) {
+      firstPageRef.current = false
+      return
+    }
+    mainRef.current?.focus({ preventScroll: true })
+  }, [roomName])
   const onlineFriendCount = friends.filter((friend) => friend.online).length
 
   // bring comfort settings saved on the server (from another device) into this browser
@@ -57,14 +71,15 @@ function ShellFrame() {
   return (
     <ShellContext.Provider value={shellValue}>
       <div className="shell">
+        <a className="skip-link" href="#main">Skip to content</a>
         <AmbientBubbles />
 
         <header className="shell-header">
           <Link to="/map" className="shell-brand">
             <span className="shell-logo" aria-hidden="true" />
-            Worqarium
+            Worquarium
           </Link>
-          <span className="shell-crumb">/ {roomName}</span>
+          <span className="shell-crumb" aria-hidden="true">/ {roomName}</span>
 
           <div className="shell-actions">
             <Link to="/library" className="pill-button pill-find-focus">
@@ -96,7 +111,7 @@ function ShellFrame() {
           </div>
         </header>
 
-        <main className="shell-main">
+        <main id="main" className="shell-main" ref={mainRef} tabIndex={-1} aria-label={roomName || 'Worquarium'}>
           {/* lazy pages show the bubble loader while they load */}
           <Suspense fallback={<BubbleLoader label="Loading…" fullscreen />}>
             <Outlet />
@@ -104,7 +119,9 @@ function ShellFrame() {
         </main>
 
         {/* one rounded card: places on the left, room chat on the right */}
-        <footer className="bottom-panel">
+        <RewardToast />
+
+        <footer className="bottom-panel" aria-label="Places and room chat">
           <div className="bottom-nav">
             <span className="bottom-label">ROOM CHAT · {fishCount} FISH</span>
             <Dock />

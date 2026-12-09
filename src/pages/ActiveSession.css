@@ -42,7 +42,7 @@
   display: inline-block;
   margin-top: 4px;
   padding: 2px 8px;
-  font-size: 13px;
+  font-size: 0.722rem;
   color: var(--text-h);
   background: rgba(255, 255, 255, 0.7);
   border-radius: 999px;

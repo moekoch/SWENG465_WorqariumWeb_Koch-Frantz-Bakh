@@ -29,7 +29,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 22px;
+  font-size: 1.222rem;
   font-weight: 800;
   color: var(--ink);
   text-decoration: none;
@@ -45,7 +45,7 @@
 }
 .shell-crumb {
   color: var(--text);
-  font-size: 15px;
+  font-size: 0.833rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -64,7 +64,7 @@
   align-items: center;
   gap: 8px;
   padding: 9px 16px;
-  font: 700 14px/1 var(--sans);
+  font: 700 0.778rem/1 var(--sans);
   color: var(--ink);
   text-decoration: none;
   background: var(--mint);
@@ -90,7 +90,7 @@
   min-width: 20px;
   padding: 2px 6px;
   box-sizing: border-box;
-  font-size: 12px;
+  font-size: 0.667rem;
   text-align: center;
   color: var(--ink);
   background: var(--lime);
@@ -99,7 +99,7 @@
 .shell-user {
   padding: 9px 4px;
   font-weight: 700;
-  font-size: 14px;
+  font-size: 0.778rem;
   color: var(--ink);
   text-decoration: none;
 }
@@ -134,7 +134,7 @@
 .bottom-nav { display: flex; flex-direction: column; gap: 8px; }
 .bottom-label {
   min-height: 20px;
-  font-size: 12px;
+  font-size: 0.667rem;
   font-weight: 800;
   letter-spacing: 0.04em;
   text-align: left;
@@ -151,7 +151,7 @@
   gap: 8px;
   width: 80px;
   height: 88px;
-  font-size: 12px;
+  font-size: 0.667rem;
   font-weight: 700;
   color: var(--ink);
   text-decoration: none;
@@ -211,7 +211,7 @@
   color: var(--ink);
 }
 .friends-panel-header p {
-  font-size: 14px;
+  font-size: 0.778rem;
   color: var(--text);
 }
 .friends-close {
@@ -274,7 +274,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: 0.722rem;
   color: var(--text);
 }
 .friend-status-dot {
@@ -321,18 +321,18 @@
   .bottom-label { display: none; }
   .chat-bar { order: -1; } /* chat above the places */
   .dock { gap: 6px; }
-  .dock-link { flex: 1; width: auto; height: 54px; gap: 3px; font-size: 10px; border-radius: 14px; }
+  .dock-link { flex: 1; width: auto; height: 54px; gap: 3px; font-size: 0.556rem; border-radius: 14px; }
 }
 
 /* ---------- friends drawer: add form, requests, remove ---------- */
 .friends-add { display: flex; flex-direction: column; gap: 6px; padding: 0 20px 8px; text-align: left; }
-.friends-add-label { font-size: 12px; font-weight: 800; letter-spacing: 0.04em; color: var(--text); }
+.friends-add-label { font-size: 0.667rem; font-weight: 800; letter-spacing: 0.04em; color: var(--text); }
 .friends-add-row { display: flex; gap: 8px; }
 .friends-add-row input {
   flex: 1;
   min-width: 0;
   padding: 10px 14px;
-  font-size: 15px;
+  font-size: 0.833rem;
   background: var(--mint);
   border: 1.5px solid rgba(18, 64, 63, 0.3);
   border-radius: 14px;
@@ -340,7 +340,7 @@
 .friends-add-row input:focus-visible { border-color: var(--ink); outline: none; box-shadow: 0 0 0 3px rgba(18, 64, 63, 0.18); }
 .friends-add-button {
   padding: 0 18px;
-  font-size: 14px;
+  font-size: 0.778rem;
   color: #fff;
   background: var(--ink);
   border: none;
@@ -349,11 +349,11 @@
 }
 .friends-add-button:hover:not(:disabled) { transform: translateY(-2px) scale(1.04); }
 .friends-add-button:disabled { opacity: 0.5; cursor: not-allowed; }
-.friends-add-note { min-height: 18px; font-size: 13px; font-weight: 700; color: #1d6f3a; }
+.friends-add-note { min-height: 18px; font-size: 0.722rem; font-weight: 700; color: #1d6f3a; }
 .friends-add-note.is-error { color: #b3261e; }
 
 .friends-requests { padding: 0 16px 8px; text-align: left; }
-.friends-requests h3 { margin: 4px 4px 8px; font-size: 14px; color: var(--ink); }
+.friends-requests h3 { margin: 4px 4px 8px; font-size: 0.778rem; color: var(--ink); }
 .friends-requests ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
 .friend-request {
   display: grid;
@@ -370,7 +370,7 @@
 .friend-request-actions { grid-area: actions; display: flex; gap: 8px; margin-top: 4px; }
 .friend-action {
   padding: 5px 14px;
-  font-size: 12px;
+  font-size: 0.667rem;
   color: var(--ink);
   background: #fff;
   border: 1.5px solid rgba(18, 64, 63, 0.3);
@@ -383,7 +383,7 @@
 .friend-remove {
   grid-area: remove;
   padding: 4px 10px;
-  font-size: 11px;
+  font-size: 0.611rem;
   color: var(--text);
   background: transparent;
   border: 1px solid rgba(18, 64, 63, 0.2);
@@ -396,3 +396,6 @@
 .friend-action:focus-visible,
 .friend-remove:focus-visible,
 .friends-add-button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+/* the page gets focus after navigation (for keyboard / screen readers) without a box around it */
+.shell-main:focus { outline: none; }

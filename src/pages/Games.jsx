@@ -1,89 +1,61 @@
-import { useNavigate } from "react-router-dom"
-import goFishImage from "../assets/games/GoFish.png"
-import blackjackImage from "../assets/games/BlackJack.png"
-import spadesImage from "../assets/games/Spades.png"
+import { Link, useNavigate } from "react-router-dom"
+import { IoArrowBack, IoArrowForward, IoPeopleOutline } from "react-icons/io5"
+import AmbientLight from "../components/AmbientLight.jsx"
+import CoinIcon from "../components/CoinIcon.jsx"
 import { environmentStyle } from "../environmentImages.js"
-import "./GameRoom.css"
+import { GAME_REWARDS } from "../gameResults.js"
 import "./Games.css"
 
-// one station per game: art, a short line, and what its buttons do
+// One station per game. `x` is where the station stands in gamesBackground.png
+// (fraction of the width), so its buttons sit right under the artwork.
 const STATIONS = [
-  {
-    id: "go-fish",
-    name: "Go Fish",
-    blurb: "Find your pairs.",
-    image: goFishImage,
-    actions: [
-      { label: "Play Go Fish →", to: "/go-fish" },
-      { label: "Play with Friends", to: "/go-fish/challenge", secondary: true },
-    ],
-  },
-  {
-    id: "blackjack",
-    name: "Blackjack",
-    blurb: "A friendly game of 21.",
-    image: blackjackImage,
-    actions: [
-      { label: "Play Blackjack →", to: "/blackjack" },
-      { label: "Play with Friends", to: "/blackjack/challenge", secondary: true }
-    ],
-  },
-  {
-    id: "spades",
-    name: "Spades",
-    blurb: "Team up. Take tricks.",
-    image: spadesImage,
-    actions: [
-      { label: "Play Spades →", to: "/spades" },
-      { label: "Play with Friends", to: "/spades/challenge", secondary: true }
-    ],
-  },
+  { id: "go-fish", name: "Go-Fish", blurb: "Find your pairs", x: 0.21, solo: "/go-fish", friends: "/go-fish/challenge" },
+  { id: "blackjack", name: "Blackjack", blurb: "A friendly game of 21", x: 0.5, solo: "/blackjack", friends: "/blackjack/challenge" },
+  { id: "spades", name: "Spades", blurb: "Team up. Take tricks.", x: 0.79, solo: "/spades", friends: "/spades/challenge" },
 ]
 
 function Games() {
   const navigate = useNavigate()
 
   return (
-    <main
-      className="scene game-room environment env-games games-scene"
-      style={environmentStyle("gamesBackground")}
-    >
-      <button type="button" className="games-outside" onClick={() => navigate("/map")}>
-        Outside →
-      </button>
+    <div className="games-page">
+      <section className="games-card" aria-labelledby="games-heading">
+        <header className="games-header">
+          <div>
+            <h1 id="games-heading">Games room</h1>
+            <p>You&rsquo;re inside. Pick a station and settle into a friendly round.</p>
+          </div>
+          <button type="button" className="games-outside" onClick={() => navigate("/map")}>
+            <IoArrowBack aria-hidden="true" /> Outside
+          </button>
+        </header>
 
-      <header className="games-header">
-        <h1 id="games-heading">Games room</h1>
-        <p>You&rsquo;re inside. Pick a station and settle into a friendly round.</p>
-      </header>
+        <div className="games-room environment env-games" style={environmentStyle("gamesBackground")}>
+          <AmbientLight room="games" />
+          <ul className="games-stations">
+            {STATIONS.map((station) => (
+              <li key={station.id} className="games-station" style={{ "--station-x": station.x }}>
+                <Link to={station.solo} className={`games-play is-${station.id}`}>
+                  Play {station.name} <IoArrowForward aria-hidden="true" />
+                </Link>
+                <p className="games-blurb">{station.blurb}</p>
+                <Link to={station.friends} className="games-friends">
+                  <IoPeopleOutline aria-hidden="true" /> Play with friends
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-      <div className="games-grid">
-        {STATIONS.map((station) => (
-          <section key={station.id} className="game-station" aria-label={station.name}>
-            {/* the art sits on a glass bubble */}
-            <div className="game-station-art">
-              <img src={station.image} alt="" />
-            </div>
-            <h2>{station.name}</h2>
-            <p>{station.blurb}</p>
-            <div className="game-station-actions">
-              {station.actions.map((action) => (
-                <button
-                  key={action.to}
-                  type="button"
-                  className={`game-station-button${action.secondary ? " is-secondary" : ""}`}
-                  onClick={() => navigate(action.to)}
-                >
-                  {action.label}
-                </button>
-              ))}
-            </div>
-          </section>
-        ))}
-      </div>
-
-      <p className="games-footnote">STEADY LIGHTS · NO FLASHING · NO WAGERS</p>
-    </main>
+        <footer className="games-footer">
+          <span>STEADY LIGHTS · NO FLASHING · NO WAGERS</span>
+          <span className="games-rewards">
+            <CoinIcon size={16} /> Every round earns coins: {GAME_REWARDS.win} for a win, {GAME_REWARDS.draw} for a tie,{" "}
+            {GAME_REWARDS.loss} just for playing.
+          </span>
+        </footer>
+      </section>
+    </div>
   )
 }
 

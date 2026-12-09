@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import BubbleLoader from '../components/BubbleLoader.jsx'
+import AmbientLight from '../components/AmbientLight.jsx'
 import SwimmingFish from '../components/SwimmingFish.jsx'
 import { environmentStyle } from '../environmentImages.js'
 import { useSession } from '../sessionContext.js'
@@ -12,31 +13,31 @@ const SWIM_BOUNDS = { minX: 0.04, maxX: 0.96, minY: 0.12, maxY: 0.95 }
 
 // The three places on the map. `hit` is the clickable area over the artwork and
 // `swimTo` is where your fish swims to before the door "opens".
-// All numbers are fractions (0 to 1) of mapBackground.jpg.
+// All numbers are fractions (0 to 1) of mapBackground.png (1800 x 900).
 const HOTSPOTS = [
   {
     id: 'library',
     label: 'Library',
     blurb: 'Co-working',
     to: '/library',
-    hit: { left: 0.01, top: 0.25, width: 0.43, height: 0.55 },
-    swimTo: { x: 0.23, y: 0.84 },
+    hit: { left: 0.02, top: 0.24, width: 0.37, height: 0.5 },
+    swimTo: { x: 0.3, y: 0.8 },
   },
   {
     id: 'tank',
     label: 'Your Tank',
     blurb: 'Your own space · Friends only',
     to: '/tank',
-    hit: { left: 0.47, top: 0.2, width: 0.2, height: 0.42 },
-    swimTo: { x: 0.57, y: 0.72 },
+    hit: { left: 0.44, top: 0.19, width: 0.16, height: 0.33 },
+    swimTo: { x: 0.53, y: 0.6 },
   },
   {
     id: 'games',
     label: 'Games',
     blurb: 'Friendly rounds',
     to: '/games',
-    hit: { left: 0.74, top: 0.22, width: 0.2, height: 0.34 },
-    swimTo: { x: 0.86, y: 0.64 },
+    hit: { left: 0.74, top: 0.22, width: 0.22, height: 0.3 },
+    swimTo: { x: 0.8, y: 0.6 },
   },
 ]
 
@@ -105,6 +106,8 @@ function WorldMap() {
         aria-label="The Commons. Click the water to swim."
         onClick={handleStageClick}
       >
+        <AmbientLight room="map" />
+
         {/* title card */}
         <div className="map-title-card">
           <h1>Glasshouse Commons</h1>

@@ -28,7 +28,7 @@
   min-width: 96px;
   padding: 14px 12px;
   box-sizing: border-box;
-  font-size: 12px;
+  font-size: 0.667rem;
   font-weight: 700;
   color: var(--text-h);
   text-decoration: none;

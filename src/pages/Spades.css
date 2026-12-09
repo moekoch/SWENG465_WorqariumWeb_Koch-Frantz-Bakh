@@ -42,8 +42,8 @@
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 .spades-difficulty:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(10, 60, 80, 0.16); }
-.spades-difficulty strong { font-size: 19px; }
-.spades-difficulty span { font-size: 13px; line-height: 1.4; }
+.spades-difficulty strong { font-size: 1.056rem; }
+.spades-difficulty span { font-size: 0.722rem; line-height: 1.4; }
 .spades-difficulty-medium { background: #fff3d4; border-color: #f2d88f; }
 .spades-difficulty-hard { background: #ffe4df; border-color: #f3b8ab; }
 
@@ -64,9 +64,9 @@
   justify-items: center;
   gap: 2px;
 }
-.spades-score-team strong { font-size: 30px; line-height: 1; }
+.spades-score-team strong { font-size: 1.667rem; line-height: 1; }
 .spades-score-team small,
-.spades-score-middle small { font-size: 12px; opacity: 0.75; }
+.spades-score-middle small { font-size: 0.667rem; opacity: 0.75; }
 .spades-score-middle { display: grid; justify-items: center; gap: 4px; font-weight: 800; }
 
 .spades-board {
@@ -102,10 +102,10 @@
   background: rgba(255, 255, 255, 0.9);
   border: 2px solid transparent;
   border-radius: 16px;
-  font-size: 13px;
+  font-size: 0.722rem;
 }
-.spades-seat strong { font-size: 14px; }
-.spades-seat span { font-size: 11px; }
+.spades-seat strong { font-size: 0.778rem; }
+.spades-seat span { font-size: 0.611rem; }
 .spades-player-name {
   display: inline-flex;
   align-items: center;
@@ -123,7 +123,7 @@
   border: 1.5px solid rgba(18, 64, 63, 0.2);
   border-radius: 50%;
 }
-.spades-seat-name .spades-player-name > span { font-size: 14px; }
+.spades-seat-name .spades-player-name > span { font-size: 0.778rem; }
 .spades-seat-top { grid-area: top; justify-self: center; min-width: 170px; }
 .spades-seat-left { grid-area: left; }
 .spades-seat-right { grid-area: right; }
@@ -152,7 +152,7 @@
   justify-content: center;
   gap: 4px;
   color: rgba(255, 255, 255, 0.84);
-  font-size: 11px;
+  font-size: 0.611rem;
 }
 .spades-trick-slot img {
   display: block;
@@ -189,13 +189,13 @@
 .spades-bid-controls .btn-secondary {
   min-width: 42px;
   padding: 8px 12px;
-  font-size: 22px;
+  font-size: 1.222rem;
 }
 .spades-bid-controls .btn-primary,
 .spades-play-controls .btn-primary,
-.spades-play-controls .btn-secondary { padding: 10px 18px; font-size: 15px; }
-.spades-bid-value { min-width: 36px; font-size: 28px; }
-.spades-action-panel small { flex-basis: 100%; font-size: 12px; }
+.spades-play-controls .btn-secondary { padding: 10px 18px; font-size: 0.833rem; }
+.spades-bid-value { min-width: 36px; font-size: 1.556rem; }
+.spades-action-panel small { flex-basis: 100%; font-size: 0.667rem; }
 
 .spades-hand-section {
   display: flex;
@@ -245,7 +245,7 @@
 .spades-round-result h2,
 .spades-round-result p { margin: 0; }
 .spades-round-result p { line-height: 1.5; }
-.spades-round-result .btn-primary { padding: 11px 22px; font-size: 16px; }
+.spades-round-result .btn-primary { padding: 11px 22px; font-size: 0.889rem; }
 
 .spades-modal-backdrop {
   position: fixed;
@@ -274,8 +274,8 @@
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.28);
 }
 .spades-rules-modal h2 { margin: 0; padding-right: 28px; }
-.spades-rule h3 { margin: 0 0 4px; font-size: 16px; }
-.spades-rule p { margin: 0; font-size: 14px; line-height: 1.5; }
+.spades-rule h3 { margin: 0 0 4px; font-size: 0.889rem; }
+.spades-rule p { margin: 0; font-size: 0.778rem; line-height: 1.5; }
 .spades-modal-close {
   position: absolute;
   top: 12px;
@@ -283,13 +283,13 @@
   width: 36px;
   height: 36px;
   color: var(--ink);
-  font-size: 26px;
+  font-size: 1.444rem;
   background: var(--mint);
   border: 0;
   border-radius: 50%;
   cursor: pointer;
 }
-.spades-rules-modal > .btn-primary { align-self: center; padding: 10px 24px; font-size: 15px; }
+.spades-rules-modal > .btn-primary { align-self: center; padding: 10px 24px; font-size: 0.833rem; }
 
 @media (max-width: 680px) {
   .spades-table { gap: 12px; margin-top: 32px; }
@@ -303,20 +303,20 @@
     border-radius: 24px;
   }
   .spades-seat { padding: 8px 4px; text-align: center; }
-  .spades-seat strong { font-size: 11px; }
-  .spades-seat span { font-size: 9px; }
-  .spades-seat-name .spades-player-name > span { font-size: 11px; }
+  .spades-seat strong { font-size: 0.611rem; }
+  .spades-seat span { font-size: 0.5rem; }
+  .spades-seat-name .spades-player-name > span { font-size: 0.611rem; }
   .spades-player-name { gap: 4px; }
   .spades-player-name img { width: 24px; height: 24px; padding: 1px; }
   .spades-seat-top,
   .spades-seat-bottom { min-width: 130px; }
   .spades-trick { min-height: 170px; }
-  .spades-trick-slot { font-size: 9px; }
+  .spades-trick-slot { font-size: 0.5rem; }
   .spades-trick-slot img { width: clamp(38px, 11vw, 58px); }
   .spades-scoreboard { gap: 8px; padding: 10px; }
-  .spades-score-team strong { font-size: 25px; }
-  .spades-score-team span { font-size: 12px; }
-  .spades-score-middle { font-size: 12px; }
+  .spades-score-team strong { font-size: 1.389rem; }
+  .spades-score-team span { font-size: 0.667rem; }
+  .spades-score-middle { font-size: 0.667rem; }
   .spades-difficulties { grid-template-columns: 1fr; }
   .spades-difficulty { min-height: auto; }
   .spades-action-panel { flex-direction: column; gap: 10px; }
@@ -361,7 +361,7 @@
   grid-column: 1 / -1;
   padding: 0;
   color: var(--ink);
-  font-size: 13px;
+  font-size: 0.722rem;
   font-weight: 800;
 }
 .spadesx-difficulties .spadesx-difficulty {
@@ -385,7 +385,7 @@
 .spadesx-difficulties .spadesx-difficulty.is-selected {
   box-shadow: 0 0 0 3px rgba(18, 64, 63, 0.28);
 }
-.spadesx-difficulties .spadesx-difficulty strong { font-size: 15px; }
+.spadesx-difficulties .spadesx-difficulty strong { font-size: 0.833rem; }
 
 .spadesx-players {
   display: grid;
@@ -419,8 +419,8 @@
   border-radius: 50%;
 }
 .spadesx-player-choice span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.spadesx-player-choice strong { font-size: 18px; }
-.spadesx-bot-count { font-size: 13px; }
+.spadesx-player-choice strong { font-size: 1rem; }
+.spadesx-bot-count { font-size: 0.722rem; }
 .spadesx-lobby-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .spadesx-error { grid-column: 1 / -1; }
 .spadesx-action { grid-column: 1 / -1; }

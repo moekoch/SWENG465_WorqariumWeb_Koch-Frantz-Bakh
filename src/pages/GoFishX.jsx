@@ -148,7 +148,7 @@ function GoFishX() {
         type="button"
         onClick={() => navigate("/games")}
       >
-        ← Back
+        ← Games room
       </button>
       <div className="game-table go-fish-table">
         <h1>Go Fish · Challenge</h1>

@@ -249,9 +249,9 @@ function SpadesX() {
       <button
         className="game-back"
         type="button"
-        onClick={() => navigate(-1)}
+        onClick={() => navigate("/games")}
       >
-        ← Back
+        ← Games room
       </button>
 
       <div className="game-table spades-table spadesx-table">

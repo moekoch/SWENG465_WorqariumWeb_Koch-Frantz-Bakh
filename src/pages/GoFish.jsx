@@ -1,364 +1,116 @@
-import { useEffect, useRef, useState } from "react"
-import { useNavigate } from "react-router-dom"
-import shark from "../assets/fish/shark.png"
-import { environmentStyle } from "../environmentImages.js"
-import { reportGameResult } from "../gameResults.js"
-import "./GameRoom.css"
-import "./GoFish.css"
+import { useEffect, useState } from 'react'
+import { CardTable, Seat } from '../components/cards/CardTable.jsx'
+import PlayingCard from '../components/cards/PlayingCard.jsx'
+import { SHARK_IMAGE } from '../fishImages.js'
+import { rankName, rankPlural, sortByRank } from '../games/cards.js'
+import { askForRank, createGame, outcomeOf, playSharkTurn } from '../games/goFishRules.js'
+import { useGameReward } from '../games/useGameReward.js'
 
-const cardImages = import.meta.glob("../assets/cards/*.png", {
-  eager: true,
-  import: "default",
-  query: "?url",
-})
-
-const ranks = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
-const rankNames = {
-  A: "Aces",
-  J: "Jacks",
-  Q: "Queens",
-  K: "Kings",
-}
-
-function createDeck() {
-  const deck = Object.entries(cardImages)
-    .map(([path, image]) => {
-      const code = path.split("/").pop().replace(".png", "")
-      return {
-        code,
-        rank: code.slice(0, -1),
-        image,
-      }
-    })
-    .filter((card) => ranks.includes(card.rank))
-
-  for (let index = deck.length - 1; index > 0; index -= 1) {
-    const swapIndex = Math.floor(Math.random() * (index + 1))
-    const card = deck[index]
-    deck[index] = deck[swapIndex]
-    deck[swapIndex] = card
-  }
-
-  return deck
-}
-
-function collectBooks(hand, existingBooks) {
-  const counts = hand.reduce((result, card) => {
-    result[card.rank] = (result[card.rank] ?? 0) + 1
-    return result
-  }, {})
-  const completedRanks = Object.keys(counts).filter((rank) => counts[rank] === 4)
-
-  return {
-    hand: hand.filter((card) => !completedRanks.includes(card.rank)),
-    books: [...existingBooks, ...completedRanks],
-  }
-}
-
-function createGame() {
-  const deck = createDeck()
-  const playerHand = deck.splice(0, 7)
-  const computerHand = deck.splice(0, 7)
-  const player = collectBooks(playerHand, [])
-  const computer = collectBooks(computerHand, [])
-
-  return replenishEmptyHands({
-    deck,
-    playerHand: player.hand,
-    computerHand: computer.hand,
-    playerBooks: player.books,
-    computerBooks: computer.books,
-    turn: "player",
-    message: "Your turn: choose a card rank to ask for.",
-    gameOver: false,
-  })
-}
-
-function replenishEmptyHands(game) {
-  let deck = [...game.deck]
-  let player = {
-    hand: game.playerHand,
-    books: game.playerBooks,
-  }
-  let computer = {
-    hand: game.computerHand,
-    books: game.computerBooks,
-  }
-
-  if (player.hand.length === 0 && deck.length > 0) {
-    player = collectBooks(deck.splice(0, 1), player.books)
-  }
-
-  if (computer.hand.length === 0 && deck.length > 0) {
-    computer = collectBooks(deck.splice(0, 1), computer.books)
-  }
-
-  return {
-    ...game,
-    deck,
-    playerHand: player.hand,
-    playerBooks: player.books,
-    computerHand: computer.hand,
-    computerBooks: computer.books,
-  }
-}
-
-function finishIfNeeded(game) {
-  game = replenishEmptyHands(game)
-  const playerRanks = new Set(game.playerHand.map((card) => card.rank))
-  const canAskForHeldRank = game.computerHand.some((card) =>
-    playerRanks.has(card.rank),
-  )
-  const gameOver =
-    game.playerBooks.length + game.computerBooks.length === 13 ||
-    (game.turn === "Shark" &&
-      game.playerHand.length === 0 &&
-      game.deck.length === 1) ||
-    (game.deck.length === 0 &&
-      (game.playerHand.length === 0 ||
-        game.computerHand.length === 0 ||
-        !canAskForHeldRank))
-
-  if (!gameOver) return game
-
-  const message =
-    game.playerBooks.length > game.computerBooks.length
-      ? "You win! You collected the most books."
-      : game.playerBooks.length < game.computerBooks.length
-        ? "The Shark wins this round."
-        : "It’s a tie!"
-
-  return { ...game, gameOver: true, turn: "finished", message }
-}
-
-function askForRank(game, rank) {
-  const matches = game.computerHand.filter((card) => card.rank === rank)
-
-  if (matches.length > 0) {
-    const player = collectBooks(
-      [...game.playerHand, ...matches],
-      game.playerBooks,
-    )
-    return finishIfNeeded({
-      ...game,
-      playerHand: player.hand,
-      computerHand: game.computerHand.filter((card) => card.rank !== rank),
-      playerBooks: player.books,
-      message: `The Shark had ${matches.length} ${rankNames[rank] ?? rank + "s"}! Ask again.`,
-    })
-  }
-
-  if (game.deck.length === 0) {
-    return finishIfNeeded({
-      ...game,
-      turn: "Shark",
-      message: "Go Fish! The deck is empty. The Shark’s turn.",
-    })
-  }
-
-  const [drawnCard, ...deck] = game.deck
-  const player = collectBooks([...game.playerHand, drawnCard], game.playerBooks)
-  const drewRequestedRank = drawnCard.rank === rank
-
-  return finishIfNeeded({
-    ...game,
-    deck,
-    playerHand: player.hand,
-    playerBooks: player.books,
-    turn: drewRequestedRank ? "player" : "Shark",
-    message: drewRequestedRank
-      ? `Go Fish! You drew the ${rankNames[rank]?.slice(0, -1) ?? rank} you asked for. Ask again.`
-      : "Go Fish! You drew a card. The Shark’s turn.",
-  })
-}
-
-function playComputerTurn(game) {
-  if (game.turn !== "Shark" || game.gameOver) return game
-
-  if (game.computerHand.length === 0) {
-    if (game.deck.length === 0) return finishIfNeeded(game)
-    return finishIfNeeded({
-      ...game,
-      turn: "player",
-      message: "The Shark drew a card because its hand was empty. Your turn.",
-    })
-  }
-
-  const rank =
-    game.computerHand[Math.floor(Math.random() * game.computerHand.length)].rank
-  const matches = game.playerHand.filter((card) => card.rank === rank)
-
-  if (matches.length > 0) {
-    const computer = collectBooks(
-      [...game.computerHand, ...matches],
-      game.computerBooks,
-    )
-    return finishIfNeeded({
-      ...game,
-      computerHand: computer.hand,
-      playerHand: game.playerHand.filter((card) => card.rank !== rank),
-      computerBooks: computer.books,
-      turn: "Shark",
-      message: `The Shark asked for ${rankNames[rank] ?? rank + "s"} and got them. It asks again.`,
-    })
-  }
-
-  if (game.deck.length === 0) {
-    return finishIfNeeded({
-      ...game,
-      turn: "player",
-      message: "The Shark went fish, but the deck is empty. Your turn.",
-    })
-  }
-
-  const [drawnCard, ...deck] = game.deck
-  const computer = collectBooks([...game.computerHand, drawnCard], game.computerBooks)
-  const drewRequestedRank = drawnCard.rank === rank
-
-  return finishIfNeeded({
-    ...game,
-    deck,
-    computerHand: computer.hand,
-    computerBooks: computer.books,
-    turn: drewRequestedRank ? "Shark" : "player",
-    message: drewRequestedRank
-      ? `The Shark went fish and drew the rank it asked for. It asks again.`
-      : "The Shark went fish. Your turn.",
-  })
-}
-
-function formatRank(rank) {
-  return rankNames[rank]?.slice(0, -1) ?? rank
-}
+const RULES = (
+  <>
+    <p>Collect the most <strong>books</strong>: all four cards of one rank.</p>
+    <ul>
+      <li>On your turn, pick one of your cards to ask the Shark for that rank.</li>
+      <li>If the Shark has any, it hands them all over and you ask again.</li>
+      <li>If not, <strong>Go Fish</strong>: you draw a card. Draw the rank you asked for and you go again.</li>
+      <li>Books are laid down straight away. If your hand runs out, you draw a card.</li>
+      <li>When all 13 books are made, whoever has more wins.</li>
+    </ul>
+    <p>Keyboard: Tab to a card and press Enter to ask for its rank.</p>
+  </>
+)
 
 function GoFish() {
-  const navigate = useNavigate()
-  const [game, setGame] = useState(createGame)
+  const [round, setRound] = useState(1)
+  const [game, setGame] = useState(() => createGame())
+  const outcome = game.gameOver ? outcomeOf(game) : null
+  const { reward, pending } = useGameReward('go-fish', round, outcome)
 
-  // save the result once when a game ends (more books wins)
-  const reportedRef = useRef(false)
+  // the Shark takes its turn after a short pause so you can follow along
   useEffect(() => {
-    if (!game.gameOver) {
-      reportedRef.current = false
-      return
-    }
-    if (reportedRef.current) return
-    reportedRef.current = true
-    const mine = game.playerBooks.length
-    const theirs = game.computerBooks.length
-    reportGameResult("go-fish", mine > theirs ? "win" : mine < theirs ? "loss" : "draw")
-  }, [game.gameOver, game.playerBooks.length, game.computerBooks.length])
-
-  useEffect(() => {
-    if (game.turn !== "Shark" || game.gameOver) return undefined
-
-    const timeout = window.setTimeout(() => {
-      setGame((currentGame) => playComputerTurn(currentGame))
-    }, 900)
-
-    return () => window.clearTimeout(timeout)
+    if (game.turn !== 'shark' || game.gameOver) return undefined
+    const timeoutId = window.setTimeout(() => setGame((current) => playSharkTurn(current)), 1100)
+    return () => window.clearTimeout(timeoutId)
   }, [game])
 
-  const sortedPlayerHand = [...game.playerHand].sort(
-    (firstCard, secondCard) =>
-      ranks.indexOf(firstCard.rank) - ranks.indexOf(secondCard.rank),
-  )
+  const newGame = () => {
+    setGame(createGame())
+    setRound((value) => value + 1)
+  }
+
+  const myTurn = game.turn === 'player' && !game.gameOver
+  const hand = sortByRank(game.playerHand)
+  const countOf = (rank) => game.playerHand.filter((card) => card.rank === rank).length
 
   return (
-    <main
-      className="scene game-room environment env-games go-fish-scene"
-      style={environmentStyle("gamesBackground")}
+    <CardTable
+      title="Go-Fish"
+      subtitle="You vs. the Shark"
+      rules={RULES}
+      onNewGame={newGame}
+      message={game.message}
+      scores={[
+        { label: 'Your books', value: game.playerBooks.length, highlight: myTurn },
+        { label: 'Shark books', value: game.sharkBooks.length },
+        { label: 'Deck', value: `${game.deck.length} left` },
+      ]}
+      gameOver={
+        game.gameOver && {
+          heading: outcome === 'win' ? 'You win!' : outcome === 'loss' ? 'The Shark wins' : "It's a tie",
+          detail: game.message,
+          outcome,
+          reward,
+          rewardPending: pending,
+          onPlayAgain: newGame,
+        }
+      }
     >
-      <button
-        className="game-back"
-        type="button"
-        onClick={() => navigate(-1)}
+      <Seat
+        label="The Shark"
+        detail={`${game.sharkHand.length} cards`}
+        avatar={<img src={SHARK_IMAGE} alt="" />}
+        active={game.turn === 'shark' && !game.gameOver}
       >
-        ← Back
-      </button>
-      <div className="game-table go-fish-table">
-        <h1>Go Fish</h1>
-        <p className="game-message" aria-live="polite">
-          {game.message}
-        </p>
-
-        <section className="game-seat go-fish-opponent" aria-label="Shark's hand">
-          <div className="game-avatar go-fish-shark" aria-hidden="true">
-            <img className="go-fish-shark-image" src={shark} alt="" />
-          </div>
-          <div className="go-fish-opponent-content">
-            <h2>Shark · {game.computerHand.length} cards</h2>
-            <div className="go-fish-card-row">
-              {game.computerHand.map((card) => (
-                <img
-                  className="game-card go-fish-card-back"
-                  key={card.code}
-                  src={cardImages["../assets/cards/gray_back.png"]}
-                  alt="Face-down card"
-                />
-              ))}
-              {game.computerHand.length === 0 && <span>No cards</span>}
-            </div>
-            <p className="game-chip go-fish-books">Books: {game.computerBooks.length}</p>
-          </div>
-          <div className="go-fish-deck" aria-label="Cards remaining">
-          {game.deck.length > 0 ? (
-            <img
-              src={cardImages["../assets/cards/gray_back.png"]}
-              alt=""
-            />
-          ) : (
-            <span>Deck empty</span>
-          )}
-          <span>{game.deck.length} cards left</span>
+        <div className="cg-hand cg-fan">
+          {game.sharkHand.map((card) => <PlayingCard key={card.code} faceDown size="sm" />)}
+          {game.sharkHand.length === 0 && <span className="cg-empty">No cards</span>}
         </div>
-        </section>
+      </Seat>
 
-        <section
-          className={`game-seat go-fish-player${game.turn === "player" && !game.gameOver ? " is-your-turn" : ""}`}
-          aria-label="Your hand"
-        >
-          <h2>Your hand · {game.playerHand.length} cards</h2>
-          <div className="go-fish-player-hand">
-            {sortedPlayerHand.map((card) => (
-              <button
-                className="game-card-button go-fish-player-card"
-                key={card.code}
-                type="button"
-                disabled={game.turn !== "player" || game.gameOver}
-                onClick={() => setGame((currentGame) => askForRank(currentGame, card.rank))}
-                aria-label={`Ask for ${formatRank(card.rank)}s`}
-                title={`Ask for ${formatRank(card.rank)}s`}
-              >
-                <img className="game-card" src={card.image} alt={`${formatRank(card.rank)} playing card`} />
-              </button>
-            ))}
-            {game.playerHand.length === 0 && <span>No cards in your hand</span>}
-          </div>
-          <p className="game-chip go-fish-books">Your books: {game.playerBooks.length}</p>
-        </section>
+      <div className="cg-center">
+        <div className="cg-pile">
+          {game.deck.length > 0 ? <PlayingCard faceDown size="md" label={`Deck: ${game.deck.length} cards left`} /> : <span>Deck empty</span>}
+          <span>{game.deck.length} in the pond</span>
+        </div>
+        <BookShelf title="Your books" books={game.playerBooks} />
+        <BookShelf title="Shark's books" books={game.sharkBooks} />
       </div>
-      {game.gameOver && (
-        <div className="game-over">
-          <section
-            className="game-over-card"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="go-fish-game-over-heading"
-          >
-            <h2 id="go-fish-game-over-heading">{game.message}</h2>
-            <button
-              className="btn-primary go-fish-restart"
-              type="button"
-              onClick={() => setGame(createGame())}
-              autoFocus
-            >
-              Play again
-            </button>
-          </section>
-        </div>
-      )}
-    </main>
+
+      <Seat label="Your hand" detail={`${game.playerHand.length} cards`} active={myTurn}>
+        {hand.map((card) => (
+          <PlayingCard
+            key={card.code}
+            card={card}
+            size="lg"
+            disabled={!myTurn}
+            onSelect={() => setGame((current) => askForRank(current, card.rank))}
+            label={`${rankName(card.rank)} of ${{ S: 'Spades', H: 'Hearts', D: 'Diamonds', C: 'Clubs' }[card.suit]}. Ask the Shark for ${rankPlural(card.rank)} (you have ${countOf(card.rank)})`}
+          />
+        ))}
+        {hand.length === 0 && <span className="cg-empty">No cards in your hand</span>}
+      </Seat>
+    </CardTable>
+  )
+}
+
+function BookShelf({ title, books }) {
+  return (
+    <div className="cg-pile">
+      <span>{title}</span>
+      <span className="cg-books" aria-label={`${title}: ${books.length ? books.map(rankPlural).join(', ') : 'none yet'}`}>
+        {books.length ? books.map((rank) => <b key={rank}>{rank}</b>) : '—'}
+      </span>
+    </div>
   )
 }
 

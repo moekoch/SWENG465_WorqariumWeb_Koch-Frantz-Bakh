@@ -1,0 +1,20 @@
+.mobile-prompt {
+  width: min(380px, calc(100% - 32px));
+  box-sizing: border-box;
+  padding: 28px 24px 24px;
+  text-align: center;
+  color: var(--text);
+  background: linear-gradient(180deg, #e9fbf6 0%, #ffffff 60%);
+  border: none;
+  border-radius: 28px;
+  box-shadow: 0 20px 60px rgba(10, 60, 80, 0.35);
+}
+.mobile-prompt::backdrop { background: rgba(18, 64, 63, 0.55); backdrop-filter: blur(4px); }
+.mobile-prompt-fish { width: 120px; animation: mobile-prompt-bob 3s ease-in-out infinite; }
+.mobile-prompt h2 { margin: 8px 0; font-size: 1.3rem; color: var(--ink); }
+.mobile-prompt p { font-size: 0.9rem; }
+.mobile-prompt-points { margin: 12px 0; padding: 0; list-style: none; font-size: 0.85rem; font-weight: 700; color: var(--ink); }
+.mobile-prompt-points li::before { content: '✓ '; color: #3f9a6b; }
+.mobile-prompt-small { margin-top: 8px; font-size: 0.78rem; }
+.mobile-prompt-continue { width: 100%; margin-top: 16px; font-size: 1rem; }
+@keyframes mobile-prompt-bob { 50% { transform: translateY(-6px) rotate(-3deg); } }

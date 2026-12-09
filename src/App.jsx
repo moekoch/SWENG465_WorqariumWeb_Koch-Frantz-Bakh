@@ -2,6 +2,7 @@ import { lazy } from "react"
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom"
 import { getToken } from './api.js'
 import AppShell from "./components/AppShell"
+import MobileAppPrompt from "./components/MobileAppPrompt.jsx"
 // login and register load right away, everything inside the shell loads on demand
 // (the shell shows the bubble loader while a page loads)
 import Login from "./pages/Login"
@@ -32,6 +33,7 @@ function RequireAuth({ children }) {
 function App() {
   return (
     <BrowserRouter>
+      <MobileAppPrompt />
       <Routes>
         {/* pages without the shell */}
         <Route path="/" element={<Login />} />

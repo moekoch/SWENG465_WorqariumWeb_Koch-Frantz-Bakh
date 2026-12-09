@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { IoArrowBack, IoStarOutline } from 'react-icons/io5'
+import { IoArrowBack } from 'react-icons/io5'
 import { api } from '../api.js'
 import BubbleLoader from '../components/BubbleLoader.jsx'
+import CoinIcon from '../components/CoinIcon.jsx'
+import { WALLET_EVENT } from '../gameResults.js'
 import { environmentStyle } from '../environmentImages.js'
 import { DEFAULT_FISH_KEY, getFishImage } from '../fishImages.js'
-import { getItemImage } from '../itemImages.js'
+import { getItemBlurb, getItemImage } from '../itemImages.js'
 import shopkeeperImage from '../assets/shopkeeper/shopkeeper.png'
 import './Shop.css'
 
@@ -26,14 +28,18 @@ const TABS = [
 ]
 
 // short lines under each product name (the server sends names only)
-const BLURBS = {
-  'Seagrass planter': 'A little patch of green.',
-  'Coral garden': 'A soft splash of color.',
-  'Stone arch': 'A calm hideaway.',
-  'Bubble lamp': 'A gentle glow.',
+const FISH_BLURBS = {
+  blueTang: 'Bright, bold and always on time.',
+  orangeClownfish: 'Never far from home.',
+  moorishIdol: 'A graceful glide.',
+  schoolingBannerfish: 'Flies its banner proudly.',
+  linedButterflyfish: 'Pinstripes for the office.',
+  threadfinButterflyfish: 'A little thread of sunshine.',
+  pufferfish: 'Puffs up for big ideas.',
+  bettaFish: 'All flowing fins.',
 }
-const blurbFor = (kind, name) =>
-  BLURBS[name] ?? (kind === 'item' ? 'A little something for your tank.' : 'A new look for your fish.')
+const blurbFor = (kind, thing) =>
+  kind === 'item' ? getItemBlurb(thing.imageKey) : FISH_BLURBS[thing.imageKey] ?? 'A new look for your fish.'
 
 // image for a fish or an item
 const imageFor = (kind, imageKey) => (kind === 'item' ? getItemImage(imageKey) : getFishImage(imageKey))
@@ -64,6 +70,13 @@ function Shop() {
   const [buyError, setBuyError] = useState('')
   const [shopkeeperNote, setShopkeeperNote] = useState('')
 
+  // coins change when a game pays out
+  useEffect(() => {
+    const onWallet = (event) => setWallet((prev) => ({ ...prev, points: event.detail.points }))
+    window.addEventListener(WALLET_EVENT, onWallet)
+    return () => window.removeEventListener(WALLET_EVENT, onWallet)
+  }, [])
+
   // ref to buy popup
   const buyDialog = useRef(null)
 
@@ -71,8 +84,9 @@ function Shop() {
   useEffect(() => {
     Promise.all([api('/api/avatars'), api('/api/items'), api('/api/users/me')])
       .then(([fish, decorations, me]) => {
-        setAvatars(fish)
-        setItems(decorations)
+        const byPrice = (a, b) => a.price - b.price || a.name.localeCompare(b.name)
+        setAvatars([...fish].sort(byPrice))
+        setItems([...decorations].sort(byPrice))
         setWallet({
           points: me.points,
           ownedAvatarIds: me.ownedAvatarIds,
@@ -110,8 +124,12 @@ function Shop() {
     setPending({ kind, id: thing._id })
     setBuyError('')
     setShopkeeperNote('')
-    buyDialog.current.showModal()
   }
+
+  // open the buy popup whenever something new is picked
+  useEffect(() => {
+    if (pending && !buyDialog.current?.open) buyDialog.current?.showModal()
+  }, [pending])
 
   // buy the thing in the popup
   const handleBuy = async () => {
@@ -179,14 +197,14 @@ function Shop() {
         <section className="shop-greeting">
           <div className="shop-greeting-text" aria-live="polite">
             <span className="shop-eyebrow">RUSS · YOUR SHOPKEEPER</span>
-            <h1>&ldquo;Keep it simple, stupid.&rdquo;</h1>
+            <h1>&ldquo;Let&rsquo;s find a little something for you.&rdquo;</h1>
             <p>Make a little splash. Every unlock is yours to keep.</p>
             <strong>{shopkeeperNote || 'What catches your eye today?'}</strong>
           </div>
           <div className="shop-balance-box">
             <span className="shop-eyebrow">YOUR BALANCE</span>
             <span className="shop-balance-amount">
-              <IoStarOutline size={18} aria-hidden="true" />
+              <CoinIcon size={22} />
               {loaded ? `${wallet.points} coins` : '…'}
             </span>
           </div>
@@ -229,11 +247,11 @@ function Shop() {
                     </span>
                     <div>
                       <h3>{thing.name}</h3>
-                      <p>{blurbFor(activeKind, thing.name)}</p>
+                      <p>{blurbFor(activeKind, thing)}</p>
                     </div>
                   </div>
                   <span className="product-price">
-                    <IoStarOutline size={13} aria-hidden="true" />
+                    <CoinIcon size={16} />
                     {thing.price === 0 ? 'Free' : `${thing.price} coins`}
                   </span>
                   <button
@@ -241,6 +259,7 @@ function Shop() {
                     className="product-button"
                     disabled={action.disabled}
                     onClick={action.onClick}
+                    aria-label={`${action.label}: ${thing.name}`}
                   >
                     {action.label}
                   </button>

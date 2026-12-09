@@ -1,0 +1,65 @@
+/* decorative light layered over a room's artwork (see AmbientLight.jsx) */
+.ambient-light {
+  position: absolute;
+  inset: 0;
+  z-index: 1; /* above the background, below decor and fish */
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* light shafts from the surface: wide, soft and slowly swaying */
+.ambient-ray {
+  position: absolute;
+  top: -20%;
+  width: 14%;
+  height: 140%;
+  background: linear-gradient(to bottom, rgba(246, 255, 231, 0.42), rgba(246, 255, 231, 0) 80%);
+  filter: blur(6px);
+  transform-origin: top center;
+  mix-blend-mode: soft-light;
+  animation: ambient-ray-sway 14s ease-in-out infinite;
+}
+.ambient-ray-a { left: 18%; transform: rotate(-16deg); }
+.ambient-ray-b { left: 48%; width: 9%; transform: rotate(-14deg); animation-duration: 18s; animation-delay: -6s; }
+.ambient-ray-c { left: 70%; width: 18%; transform: rotate(-18deg); animation-duration: 22s; animation-delay: -11s; opacity: 0.8; }
+@keyframes ambient-ray-sway {
+  0%, 100% { transform: rotate(-16deg) translateX(0); opacity: 0.55; }
+  50%      { transform: rotate(-12deg) translateX(4%); opacity: 1; }
+}
+
+/* caustics: overlapping soft blobs drifting slowly, like light through water */
+.ambient-caustics {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(closest-side, rgba(255, 255, 255, 0.16), transparent) 0 0 / 22% 18%,
+    radial-gradient(closest-side, rgba(255, 255, 255, 0.12), transparent) 11% 9% / 17% 14%;
+  mix-blend-mode: soft-light;
+  opacity: 0.7;
+  animation: ambient-caustics-drift 40s linear infinite;
+}
+@keyframes ambient-caustics-drift {
+  from { transform: translate(0, 0) rotate(0deg); }
+  to   { transform: translate(6%, 4%) rotate(3deg); }
+}
+
+/* lamp glows */
+.ambient-glow {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: ambient-glow-breathe 7s ease-in-out infinite;
+}
+.ambient-glow.is-warm { background: radial-gradient(closest-side, rgba(255, 233, 160, 0.55), rgba(255, 233, 160, 0)); mix-blend-mode: screen; }
+.ambient-glow.is-cool { background: radial-gradient(closest-side, rgba(214, 255, 247, 0.4), rgba(214, 255, 247, 0)); mix-blend-mode: screen; }
+@keyframes ambient-glow-breathe {
+  0%, 100% { opacity: 0.65; transform: translate(-50%, -50%) scale(0.96); }
+  50%      { opacity: 1;    transform: translate(-50%, -50%) scale(1.04); }
+}
+
+/* the games room glows come from its pearl lamps; keep the shafts gentler indoors */
+.ambient-light-tank .ambient-ray,
+.ambient-light-library .ambient-ray,
+.ambient-light-games .ambient-ray { opacity: 0.6; }

@@ -19,7 +19,7 @@
   /* semantic colors */
   --text: #4f6b69;
   --text-h: #000000;
-  --error: #FF0000;
+  --error: #b3261e; /* readable red (4.5:1 on white) */
   --bg: var(--blue-gray);
 
   /* frosted card background */
@@ -114,12 +114,56 @@ body {
 }
 :root[data-reduced-motion='true'] .ambient-bubbles { display: none; }
 
-/* Settings > Text size */
+/* Settings > Text size: every font size is in rem, so this scales the whole app
+   (browser zoom and the browser's own font-size setting keep working too) */
 :root[data-text-size='large'] { font-size: 20px; }
 :root[data-text-size='larger'] { font-size: 22px; }
+:root[data-text-size='largest'] { font-size: 25px; }
 @media (max-width: 1024px) {
   :root[data-text-size='large'] { font-size: 18px; }
   :root[data-text-size='larger'] { font-size: 20px; }
+  :root[data-text-size='largest'] { font-size: 23px; }
+}
+
+/* text only screen readers hear */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* first Tab on every page: jump past the header to the content */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 5000;
+  padding: 10px 16px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--ink);
+  border-radius: 12px;
+  transform: translateY(-200%);
+  transition: transform 0.15s ease;
+}
+.skip-link:focus { transform: translateY(0); outline: 3px solid var(--lime); }
+
+/* a visible focus ring on anything reached with the keyboard */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* people who ask their device for more contrast get solid surfaces */
+@media (prefers-contrast: more) {
+  :root { --surface: #ffffff; --text: #1f3a39; }
+  .ambient-light, .ambient-bubbles { display: none; }
 }
 
 /* shared typography style */
@@ -131,23 +175,23 @@ h3 {
   color: var(--text-h);
 }
 h1 {
-  font-size: 40px;
+  font-size: 2.222rem;
   line-height: 1.2;
   letter-spacing: -0.02em;
   margin: 0;
 
   @media (max-width: 1024px) {
-    font-size: 32px;
+    font-size: 1.778rem;
   }
 }
 h2 {
-  font-size: 28px;
+  font-size: 1.556rem;
   line-height: 118%;
   letter-spacing: -0.24px;
   margin: 0 0 8px;
 
   @media (max-width: 1024px) {
-    font-size: 22px;
+    font-size: 1.222rem;
   }
 }
 
@@ -192,7 +236,7 @@ button {
 
 /* primary button */
 .btn-primary {
-  font-size: 24px;
+  font-size: 1.333rem;
   line-height: 1;
   padding: 14px 28px;
   color: var(--white);
@@ -220,7 +264,7 @@ button {
 
 /* secondary button */
 .btn-secondary {
-  font-size: 24px;
+  font-size: 1.333rem;
   line-height: 1;
   padding: 14px 28px;
   color: var(--text-h);
@@ -260,7 +304,7 @@ button {
 }
 /* form field label */
 .field label {
-  font-size: 14px;
+  font-size: 0.778rem;
   font-weight: 700;
   color: var(--text-h);
 }
@@ -268,7 +312,7 @@ button {
 /* text inputs */
 input {
   font-family: var(--sans);
-  font-size: 16px;
+  font-size: 0.889rem;
   padding: 10px 12px;
   color: var(--text-h);
   background: var(--white);
@@ -291,7 +335,7 @@ input:focus-visible {
 
 /* small text under form */
 .form-link {
-  font-size: 14px;
+  font-size: 0.778rem;
   color: var(--text);
 }
 
@@ -303,7 +347,7 @@ input:focus-visible {
 
 /* error message */
 .error-msg {
-  font-size: 25px;
+  font-size: 1rem;
   color: var(--error);
   font-weight: bold;
 }
@@ -341,6 +385,6 @@ input:focus-visible {
 /* smaller buttons inside popup */
 .dialog .btn-primary,
 .dialog .btn-secondary {
-  font-size: 18px;
+  font-size: 1rem;
   padding: 12px 20px;
 }

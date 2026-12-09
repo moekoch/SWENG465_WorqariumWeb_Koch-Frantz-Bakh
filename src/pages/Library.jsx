@@ -1,4 +1,5 @@
 import { useEffect, useReducer } from 'react'
+import AmbientLight from '../components/AmbientLight.jsx'
 import { environmentStyle } from '../environmentImages.js'
 import { useSession } from '../sessionContext.js'
 import { loadSettings } from '../settings.js'
@@ -76,6 +77,7 @@ function Library() {
         </header>
 
         <div className="library-room environment env-library" style={environmentStyle('libraryBackground')} onClick={handleRoomClick}>
+          <AmbientLight room="library" />
           <div className="focus-panel" aria-live="polite" onClick={(e) => e.stopPropagation()}>
             <span className="focus-eyebrow">SETTLE IN TOGETHER</span>
             <h2>Find your flow.</h2>

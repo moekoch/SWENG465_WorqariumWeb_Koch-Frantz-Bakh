@@ -1,0 +1,225 @@
+diff --git a/routes/games/results/createResult.js b/routes/games/results/createResult.js
+index 897dd61..301504b 100755
+--- a/routes/games/results/createResult.js
++++ b/routes/games/results/createResult.js
+@@ -1,6 +1,7 @@
+ const { getDB } = require('../../../services/database');
+ const { GAMES, OUTCOMES } = require('../../../services/gameResults');
+ const { route, toObjectId } = require('../../../services/http');
++const { awardGamePoints } = require('../../../services/rewards');
+ 
+ // at least this long between two results for the same game (stops a script from stacking wins)
+ const MIN_SECONDS_BETWEEN_RESULTS = 5;
+@@ -33,7 +34,7 @@ const MIN_SECONDS_BETWEEN_RESULTS = 5;
+  *                 type: number
+  *     responses:
+  *       201:
+- *         description: Result saved
++ *         description: Result saved. `reward` holds the coins earned ({ pointsEarned, points, earnedToday, dailyCap }); a win pays 30, a draw 15 and a loss 5, up to 600 coins a day.
+  *         content:
+  *           application/json:
+  *             schema:
+@@ -75,7 +76,10 @@ const createResult = route('Failed to save result.', async (req, res) => {
+     }
+ 
+     result._id = (await results.insertOne(result)).insertedId;
+-    res.status(201).json(result);
++
++    // pay coins for the game (the server picks the amount, capped per day)
++    const reward = await awardGamePoints(req.user._id, outcome);
++    res.status(201).json({ ...result, reward });
+ });
+ 
+ module.exports = createResult;
+diff --git a/scripts/seedAvatars.js b/scripts/seedAvatars.js
+index b287acb..fd5dee1 100755
+--- a/scripts/seedAvatars.js
++++ b/scripts/seedAvatars.js
+@@ -9,6 +9,9 @@ const AVATARS = [
+     { name: 'Moorish Idol', imageKey: 'moorishIdol', color: 'yellow', price: 500 },
+     { name: 'Orange Clownfish', imageKey: 'orangeClownfish', color: 'orange', price: 500 },
+     { name: 'Schooling Bannerfish', imageKey: 'schoolingBannerfish', color: 'white', price: 500 },
++    { name: 'Threadfin Butterflyfish', imageKey: 'threadfinButterflyfish', color: 'yellow', price: 500 },
++    { name: 'Pufferfish', imageKey: 'pufferfish', color: 'yellow', price: 400 },
++    { name: 'Betta', imageKey: 'bettaFish', color: 'purple', price: 450 },
+ ];
+ 
+ async function seed() {
+diff --git a/scripts/seedItems.js b/scripts/seedItems.js
+index 377253a..b0b8727 100755
+--- a/scripts/seedItems.js
++++ b/scripts/seedItems.js
+@@ -4,7 +4,18 @@ const { connectDB, getDB } = require('../services/database');
+ 
+ // one entry per item image in the apps (imageKey = image filename without .png)
+ const ITEMS = [
+-    { name: 'Headphones', imageKey: 'headphones', price: 500 },
++    { name: 'Seagrass planter', imageKey: 'seagrassPlanter', price: 60 },
++    { name: 'Coral garden', imageKey: 'coralGarden', price: 90 },
++    { name: 'Stone arch', imageKey: 'stoneArch', price: 120 },
++    { name: 'Bubble lamp', imageKey: 'bubbleLamp', price: 150 },
++    { name: 'Kelp cluster', imageKey: 'kelpCluster', price: 40 },
++    { name: 'Stack of books', imageKey: 'bookStack', price: 50 },
++    { name: 'Reef rug', imageKey: 'reefRug', price: 80 },
++    { name: 'Reef headphones', imageKey: 'headphones', price: 100 },
++    { name: 'Pearl clam', imageKey: 'pearlClam', price: 180 },
++    { name: 'Shell chair', imageKey: 'shellChair', price: 200 },
++    { name: 'Sand castle', imageKey: 'sandCastle', price: 220 },
++    { name: 'Treasure chest', imageKey: 'treasureChest', price: 250 },
+ ];
+ 
+ async function seed() {
+diff --git a/services/gameResults.js b/services/gameResults.js
+index b54a1e9..82c0325 100755
+--- a/services/gameResults.js
++++ b/services/gameResults.js
+@@ -1,4 +1,5 @@
+ const { getDB } = require('./database');
++const { awardGamePoints } = require('./rewards');
+ 
+ const GAMES = ['go-fish', 'blackjack', 'spades'];
+ const OUTCOMES = ['win', 'loss', 'draw'];
+@@ -21,6 +22,13 @@ async function recordMatchResults({ game, players }) {
+         };
+     });
+     if (docs.length) await getDB().collection('game_results').insertMany(docs);
++
++    // pay every player for the match; returns [{ id, outcome, reward }]
++    const rewards = [];
++    for (const doc of docs) {
++        rewards.push({ id: String(doc.userId), outcome: doc.outcome, reward: await awardGamePoints(doc.userId, doc.outcome) });
++    }
++    return rewards;
+ }
+ 
+ // { played, wins, losses, draws, winRate } from a list of results
+diff --git a/services/rewards.js b/services/rewards.js
+new file mode 100644
+index 0000000..03b7f69
+--- /dev/null
++++ b/services/rewards.js
+@@ -0,0 +1,37 @@
++// Coins (points) earned by playing games. The server decides the amount so a
++// client can't award itself more, and a daily cap keeps the shop meaningful.
++const { getDB } = require('./database');
++const { STARTING_POINTS } = require('./shop');
++
++// coins for each way a game can end (a loss still pays a little for playing)
++const GAME_REWARDS = { win: 30, draw: 15, loss: 5 };
++
++// most coins games can pay one person per (UTC) day
++const DAILY_GAME_REWARD_CAP = 600;
++
++const today = () => new Date().toISOString().slice(0, 10);
++
++// Pay a user for a finished game. Returns { pointsEarned, points, earnedToday, dailyCap }.
++async function awardGamePoints(userId, outcome) {
++    const users = getDB().collection('users');
++    const amount = GAME_REWARDS[outcome] ?? 0;
++
++    // users who registered before the shop existed get starting points first
++    await users.updateOne({ _id: userId, points: { $exists: false } }, { $set: { points: STARTING_POINTS } });
++
++    const user = await users.findOne({ _id: userId });
++    if (!user) return null;
++    const day = today();
++    const earnedBefore = user.gameRewards?.day === day ? user.gameRewards.earned ?? 0 : 0;
++    const pointsEarned = Math.max(0, Math.min(amount, DAILY_GAME_REWARD_CAP - earnedBefore));
++    const earnedToday = earnedBefore + pointsEarned;
++
++    await users.updateOne(
++        { _id: userId },
++        { $inc: { points: pointsEarned }, $set: { gameRewards: { day, earned: earnedToday } } },
++    );
++
++    return { pointsEarned, points: (user.points ?? STARTING_POINTS) + pointsEarned, earnedToday, dailyCap: DAILY_GAME_REWARD_CAP };
++}
++
++module.exports = { GAME_REWARDS, DAILY_GAME_REWARD_CAP, awardGamePoints };
+diff --git a/services/socket.js b/services/socket.js
+index 421e2e5..66c9cee 100755
+--- a/services/socket.js
++++ b/services/socket.js
+@@ -5,7 +5,16 @@ const { verifyToken, isStaff } = require('./auth');
+ const { getRoomChat, submitMessage } = require('./chat');
+ const { blockedIdsOf, friendIdsOf } = require('./social');
+ const { settingsOf } = require('./settings');
+-const { recordMatchResults } = require('./gameResults');
++const { recordMatchResults: saveMatchResults } = require('./gameResults');
++
++// save a finished match, then tell each player how many coins they earned
++async function recordMatchResults(match) {
++    const rewards = await saveMatchResults(match);
++    for (const { id, outcome, reward } of rewards ?? []) {
++        if (reward) emitToUser(id, 'wallet:reward', { game: match.game, outcome, ...reward });
++    }
++    return rewards;
++}
+ const {
+     applyAsk,
+     createMatch,
+@@ -156,7 +165,24 @@ const blackjackQueue = new Map();
+ const blackjackMatches = new Map();
+ const blackjackMatchByPlayer = new Map();
+ 
++// a finished Spades match counts toward each person's record (once); bots are skipped
++function recordSpadesResults(match) {
++    if (match.resultsRecorded || !match.game) return;
++    const humans = match.players.filter((player) => !player.isBot);
++    if (!humans.length || !spadesGame.getPlayerState(match.game, humans[0].id, match.status).gameOver) return;
++    match.resultsRecorded = true;
++    recordMatchResults({
++        game: 'spades',
++        players: humans.map((player) => {
++            const state = spadesGame.getPlayerState(match.game, player.id, match.status);
++            const outcome = state.winnerTeam == null ? 'draw' : state.winnerTeam === state.ownTeam ? 'win' : 'loss';
++            return { id: player.id, outcome };
++        }),
++    }).catch((error) => console.error('Could not record Spades result:', error));
++}
++
+ function emitSpadesState(match) {
++    recordSpadesResults(match);
+     for (const player of match.players) {
+         if (player.isBot) continue;
+         const socketId = match.sockets.get(player.id);
+@@ -1249,4 +1275,4 @@ module.exports = {
+     notifyModeratorsOfReport,
+     sessionCounts,
+     refreshBlocks,
+-};
+\ No newline at end of file
++};
+\ No newline at end of file
+diff --git a/test/api.test.js b/test/api.test.js
+index 417ae71..d1f771a 100755
+--- a/test/api.test.js
++++ b/test/api.test.js
+@@ -567,6 +567,9 @@ test('game results and scores', async () => {
+         const first = await record(ann.token, { game: 'go-fish', outcome: 'win', botId: String(shark._id), score: 7 });
+         assert.strictEqual(first.status, 201);
+         assert.strictEqual(first.body.userId, ann.id);
++        assert.strictEqual(first.body.reward.pointsEarned, 30); // a win pays 30 coins
++        assert.strictEqual(first.body.reward.points, 1030);
++        assert.strictEqual((await api('GET', '/api/users/me', { token: ann.token })).body.points, 1030);
+         assert.strictEqual((await record(ann.token, { game: 'go-fish', outcome: 'win' })).status, 429); // too fast
+ 
+         // pretend time passed, and add a few more
+@@ -654,3 +657,17 @@ test('unknown API paths and bad JSON answer with JSON', async () => {
+         assert.strictEqual((await api('GET', '/api/users/me', { token: 'garbage' })).status, 401);
+     });
+ });
++
++test('games pay coins, capped each day', async () => {
++    const { awardGamePoints, DAILY_GAME_REWARD_CAP } = require('../services/rewards');
++    await withApp(async ({ makeUser, db }) => {
++        const ann = await makeUser('Ann');
++        assert.strictEqual((await awardGamePoints(ann._id, 'loss')).pointsEarned, 5);
++        assert.strictEqual((await awardGamePoints(ann._id, 'draw')).pointsEarned, 15);
++        await db.collection('users').updateOne({ _id: ann._id }, { $set: { gameRewards: { day: new Date().toISOString().slice(0, 10), earned: DAILY_GAME_REWARD_CAP - 10 } } });
++        const capped = await awardGamePoints(ann._id, 'win');
++        assert.strictEqual(capped.pointsEarned, 10);
++        assert.strictEqual((await awardGamePoints(ann._id, 'win')).pointsEarned, 0);
++        assert.strictEqual((await db.collection('users').findOne({ _id: ann._id })).points, 1030);
++    });
++});

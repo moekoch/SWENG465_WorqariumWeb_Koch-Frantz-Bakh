@@ -6,7 +6,7 @@ import { applySettingsToPage, loadServerSettings, loadSettings, saveSettings, sa
 import './Settings.css'
 
 // choices for the dropdowns: [value, label]
-const TEXT_SIZES = [['standard', 'Standard'], ['large', 'Large'], ['larger', 'Larger']]
+const TEXT_SIZES = [['standard', 'Standard'], ['large', 'Large'], ['larger', 'Larger'], ['largest', 'Largest']]
 const FOCUS_LENGTHS = [[15, '15 minutes'], [25, '25 minutes'], [45, '45 minutes']]
 const WHO_OPTIONS = [['friends', 'Friends only'], ['everyone', 'Everyone'], ['nobody', 'No one']]
 const CHAT_NOTIFICATION_OPTIONS = [['mentions', 'Mentions'], ['all', 'All messages'], ['none', 'None']]

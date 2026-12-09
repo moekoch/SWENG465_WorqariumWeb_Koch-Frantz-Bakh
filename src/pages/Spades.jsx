@@ -4,8 +4,12 @@ import { environmentStyle } from "../environmentImages.js"
 import { getFishImage } from "../fishImages.js"
 import { legalCards } from "../spadesRules.js"
 import { useSession } from "../sessionContext.js"
+import CoinIcon from "../components/CoinIcon.jsx"
+import AmbientLight from "../components/AmbientLight.jsx"
+import { useGameReward } from "../games/useGameReward.js"
 import "./GameRoom.css"
 import "./Spades.css"
+import "../components/cards/CardTable.css"
 
 const cardImages = import.meta.glob("../assets/cards/*.png", {
   eager: true,
@@ -291,6 +295,8 @@ function Spades() {
   const [game, setGame] = useState(null)
   const [selectedCard, setSelectedCard] = useState(null)
   const [rulesOpen, setRulesOpen] = useState(false)
+  // counts games so each finished game is reported (and paid) once
+  const [gameNumber, setGameNumber] = useState(0)
   const playerAvatars = [
     getFishImage(self?.avatarKey),
     getFishImage("orangeClownfish"),
@@ -345,6 +351,11 @@ function Spades() {
     game?.phase === "roundOver" &&
     game.scores.some((score) => score >= 500) &&
     game.scores[0] !== game.scores[1]
+  const { reward, pending: rewardPending } = useGameReward(
+    "spades",
+    gameNumber,
+    gameOver ? (game.scores[0] > game.scores[1] ? "win" : "loss") : null,
+  )
 
   const submitBid = () => {
     setGame((current) =>
@@ -382,6 +393,7 @@ function Spades() {
 
   const startNewGame = () => {
     setGame(createGame(game?.difficulty ?? "medium"))
+    setGameNumber((value) => value + 1)
     setSelectedCard(null)
   }
 
@@ -393,8 +405,9 @@ function Spades() {
       className="scene game-room environment env-games spades-scene"
       style={environmentStyle("gamesBackground")}
     >
-      <button className="game-back" type="button" onClick={() => navigate(-1)}>
-        ← Back
+      <AmbientLight room="games" rays={false} />
+      <button className="game-back" type="button" onClick={() => navigate("/games")}>
+        ← Games room
       </button>
       <div className="game-table spades-table">
         <div className="spades-heading">
@@ -417,7 +430,10 @@ function Spades() {
                   className={`spades-difficulty spades-difficulty-${difficulty.key}`}
                   key={difficulty.key}
                   type="button"
-                  onClick={() => setGame(createGame(difficulty.key))}
+                  onClick={() => {
+                    setGame(createGame(difficulty.key))
+                    setGameNumber((value) => value + 1)
+                  }}
                 >
                   <strong>{difficulty.label}</strong>
                   <span>{difficulty.blurb}</span>
@@ -585,6 +601,18 @@ function Spades() {
               <section className="spades-round-result" aria-live="polite">
                 <h2>{gameOver ? (game.scores[0] > game.scores[1] ? "Your team wins!" : "The opponents win") : "Hand complete"}</h2>
                 <p>{game.roundSummary}</p>
+                {gameOver && (
+                  <p className="cg-reward">
+                    <CoinIcon size={22} />
+                    {rewardPending
+                      ? "Counting your coins…"
+                      : reward
+                        ? reward.pointsEarned > 0
+                          ? `+${reward.pointsEarned} coins · ${reward.points} total`
+                          : `You've earned today's ${reward.dailyCap} game coins.`
+                        : "Your coins are on their way to your balance."}
+                  </p>
+                )}
                 {gameOver ? (
                   <button className="btn-primary" type="button" onClick={startNewGame}>
                     New game

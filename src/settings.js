@@ -8,7 +8,7 @@ const SETTINGS_STORAGE_KEY = 'worqariumSettings'
 export const DEFAULT_SETTINGS = {
   reducedMotion: false,
   ambientAudio: false,
-  textSize: 'standard', // standard | large | larger
+  textSize: 'standard', // standard | large | larger | largest
   focusMinutes: 25, // 15 | 25 | 45
   tankVisitors: 'friends', // friends | everyone | nobody
   directMessages: 'friends', // friends | everyone | nobody
