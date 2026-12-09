@@ -389,7 +389,7 @@ function SpadesX() {
                         : `Bid ${player.bid} · ${player.tricks ?? 0} tricks`}
                     </span>
                     {relativeSeat !== 0 && (
-                      <span className="spades-card-count">{player?.hand?.length ?? 0} cards</span>
+                      <span className="spades-card-count">{player?.handCount ?? player?.hand?.length ?? 0} cards</span>
                     )}
                   </div>
                 )
@@ -398,7 +398,7 @@ function SpadesX() {
               <div className="spades-trick" aria-label="Current trick">
                 {SEAT_POSITIONS.map((position, relativeSeat) => {
                   const seat = (selfSeat + relativeSeat) % 4
-                  const play = (game.trick ?? []).find((entry) => entry.player === seat)
+                  const play = (game.trick ?? []).find((entry) => (entry.playerIndex ?? entry.player) === seat)
                   const card = play?.card
                   return (
                     <div className={`spades-trick-slot spades-trick-slot-${relativeSeat}`} key={position}>
@@ -418,6 +418,24 @@ function SpadesX() {
                 })}
               </div>
             </section>
+
+            {game.phase === "dealing" && (
+              <section className="spades-action-panel spadesx-action" aria-label="Deal the cards">
+                {game.dealer === selfSeat ? (
+                  <button
+                    className="btn-primary"
+                    type="button"
+                    onClick={() => socketRef.current?.emit("spades:deal")}
+                  >
+                    Deal
+                  </button>
+                ) : (
+                  <span className="spades-action-label">
+                    {game.players[game.dealer]?.username ?? "The dealer"} is dealing
+                  </span>
+                )}
+              </section>
+            )}
 
             {game.phase === "bidding" && game.turn === selfSeat && (
               <section className="spades-action-panel spadesx-action" aria-label="Place your bid">
