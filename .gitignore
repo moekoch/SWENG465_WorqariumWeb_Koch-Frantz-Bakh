@@ -25,3 +25,7 @@ dist-ssr
 
 # generated art (see art-src)
 art-src/out/
+
+# unlighthouse audit
+.unlighthouse
+.unlighthouse-session
